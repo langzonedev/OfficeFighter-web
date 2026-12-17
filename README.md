@@ -1,6 +1,6 @@
 # Office Fighter
 
-**0.7 — standalone human-playtest candidate**
+**0.7.2 — standalone human-playtest candidate**
 
 [Play on GitHub Pages](https://langzonedev.github.io/OfficeFighter-web/) (requires Pages deployment to be active).
 
@@ -27,3 +27,6 @@ Start as Jordan, a young intern. Seven sequential best-of-three debates: Angus, 
 
 ## 0.7 Championship presentation and combat
 Seven original 3D office sets, baked into WebP plates at build time. Original articulated character animation, camera tracking, 120Hz simulation, responsive acceleration, dash (Q/Shift), timed guard/parry (Space), guard break, confirmed-hit chains (J→K→L), knockback and hit-stop, signature cut-ins and layered synthesized audio. Build: `npm install --no-save --no-package-lock playwright@1.56.1 three@0.187.0`, `npx playwright install chromium`, `node bake-stages.mjs`, `node test.js`, `node browser-test.cjs`. Pages packages static files plus stage renders; browser does not require WebGL. Existing career saves preserved. Direct HTML/local server fallback uses the original art if stage images are absent. All characters and campaign order retained. No Arcade integration.
+
+### Rendered fighters
+Original parametric, rigged character meshes rendered to eight transparent WebP sprite atlases and close-up portraits. 34 animation frames per character cover idle, walk, quick, heavy, special, guard, dash, stun and victory. Run `node bake-actors.mjs` after installing the build dependencies. Canvas playback is dependency-free; vector fallbacks remain available without baked assets. Wide landscape arena, non-overlapping fighter spacing and separated speech captions.

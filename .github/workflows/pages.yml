@@ -21,10 +21,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --check engine.js && node --check game.js && node --check art.js && node --check stage-runtime.js && node --check stage-scene.mjs && node test.js
+      - run: node --check engine.js && node --check game.js && node --check art.js && node --check sprite-runtime.js && node --check actor-scene.mjs && node --check stage-runtime.js && node --check stage-scene.mjs && node test.js
       - run: npm install --no-save --no-package-lock playwright@1.56.1 three@0.187.0
       - run: npx playwright install --with-deps chromium
       - run: node bake-stages.mjs
+      - run: node bake-actors.mjs
       - run: node browser-test.cjs
       - uses: actions/upload-artifact@v4
         if: always()
@@ -32,7 +33,7 @@ jobs:
           name: browser-screenshots
           path: screenshots/
       - uses: actions/configure-pages@v5
-      - run: mkdir -p site && cp index.html style.css engine.js game.js art.js stage-runtime.js site/ && cp -r stages site/ && touch site/.nojekyll
+      - run: mkdir -p site && cp index.html style.css engine.js game.js art.js sprite-runtime.js stage-runtime.js site/ && cp -r stages actors site/ && touch site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

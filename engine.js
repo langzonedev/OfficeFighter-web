@@ -34,7 +34,7 @@ const E = (function officeEngine(){
  else f.vx*=Math.max(0,1-dt*(f.stun>0?13:25));
  f.x=clamp(f.x+f.vx*dt,74,886);f.walk=clamp(f.vx/245,-1,1);f.stride+=Math.abs(f.vx)*dt*.06;
  } // Prevent crossing and separate both fighters without pushing either through a wall.
- if(e.x-p.x<90){const mid=clamp((p.x+e.x)/2,119,841);p.x=mid-45;e.x=mid+45;}
+ if(e.x-p.x<126){const mid=clamp((p.x+e.x)/2,137,823);p.x=mid-63;e.x=mid+63;}
  const hits=[];for(const [f,o] of pairs){if(!f.action)continue;let a=f.action,m=moves[a.move];a.t+=dt;if(!a.hit&&a.t>=m.wind){a.hit=true;if(Math.abs(o.x-f.x)<=m.range)hits.push([f,o,a.move,m]);else s.events.push({type:"miss",x:f.x,who:f===p?"p":"e"});}if(a.t>=m.wind+m.recover)f.action=null;}
  for(const [f,o,move,m] of hits){let blocked=o.block,parried=blocked&&o.guardTime>0;let raw=m.damage*(f===e?(d?.damage??1):1),damage=blocked?Math.ceil(raw*.22):Math.round(raw);if(parried){o.guardTime=0;damage=0;f.stun=Math.max(f.stun,.31);f.action=null;f.vx=0;o.meter=clamp(o.meter+16,0,100);if(o===p)s.stats.parries++;s.freeze=Math.max(s.freeze,.06);s.events.push({type:"parry",x:o.x,who:o===p?"p":"e",damage:0});continue;}
  if(blocked){o.focus=clamp(o.focus-(move==="quick"?12:move==="heavy"?27:44),0,100);if(o.focus===0){o.guardBreak=.75;o.block=false;o.stun=.45;s.events.push({type:"break",x:o.x,who:f===p?"p":"e",damage});}}

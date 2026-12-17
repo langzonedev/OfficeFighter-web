@@ -27,3 +27,6 @@ Engine gauntlet covers 224 ordered free-play matches (eight fighters, four polic
 
 ## 0.7 benchmark pass
 Portfolio inventory reviewed (87 repository names); relevant arcade README and Prova garage/track/physics/source/browser guidance inspected. New authored 3D stage pipeline, articulated movement, 120 Hz runtime, timing mechanics and feedback. Engine gauntlet retained, explicit mechanic tests added, browser checks for stage availability and dash. Browser-driven career regression remains. See current Actions result and screenshots. Subjective resemblance and Ferrari parity require human visual/gameplay review.
+
+## 0.7.2 visual review iteration
+0.7 browser screenshots revealed crowding, speech covering faces and wasted landscape screen width. Addressed with wider separation, screen-space quote ribbons, responsive cropped viewport and a physically shaded articulated character sprite-baking pipeline. Browser gate now requires all seven stage plates, eight sprite atlases and eight portraits to load. Actual appearance remains a human review item. See Actions screenshots.
