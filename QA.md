@@ -16,3 +16,6 @@ Expanded gauntlet to all 42 ordered distinct matchups across four input policies
 
 ## 0.4 character art
 Visual-only roster metadata and renderer refinement. Expanded automated roster checks for relative height/build and facial hair, plus browser portrait uniqueness and all-seven selection. Existing 168-match engine gauntlet remains required. See workflow for runtime verification.
+
+## 0.5 roster cleanup
+Six fighters, 30 ordered distinct pairings across four policies (120 matches). Roster, portraits, preview selection, boss matchup and desktop/mobile browser checks updated. See current Actions run for deployment evidence.
