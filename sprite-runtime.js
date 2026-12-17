@@ -107,7 +107,7 @@ function drawFighter(c,r,x,y,scale,face,f,t,portrait=false){
  let action=f?.action,move=action?.move,m=action?E.moves[move]:null,p=action?Math.max(0,Math.min(1,action.t/(m.wind+m.recover))):0;
  let charge=action?Math.min(1,action.t/m.wind):0,stroke=action?(action.hit?Math.max(0,1-(action.t-m.wind)/m.recover):Math.pow(charge,1.65)):0;
  let block=!!f?.block,dash=f?.dash>0,stun=f?.stun>0,walk=Math.min(1,Math.abs(f?.walk||0)),phase=(f?.stride||0)*.92,breath=Math.sin(t*4)*1.4;
- let lean=stun?-.19:dash?.16:move==="heavy"?.115*stroke:.055*stroke,bob=block?8:dash?5:walk?Math.abs(Math.sin(phase))*3:breath;let ready=f?.victory,wind=action&&!action.hit?Math.sin(charge*Math.PI)*8:0;
+ let lean=stun?-.19:dash?.16:move==="heavy"?.115*stroke:.055*stroke,bob=block?(f.guardTime>0?5:9):dash?5:walk?Math.abs(Math.sin(phase))*3:breath;let ready=f?.victory,wind=action&&!action.hit?Math.sin(charge*Math.PI)*8:0;
  c.save();c.translate(x,y);c.scale(face*scale,scale*(r.height||1));
  // Stable floor anchor and tapered, articulated legs. Each pose uses the same anatomy.
  let hipY=-112+bob,shoulderY=-209+bob,waist=heavy?33*b:athletic?26*b:slim?25*b:29*b,shoulder=heavy?40*b:athletic?43*b:compact?40*b:37*b;
@@ -156,7 +156,7 @@ function drawFighter(c,r,x,y,scale,face,f,t,portrait=false){
 // Discrete arcade keyframes are generated from the very same drawing, not pasted parts.
 // Cache only the two recently active character banks to stay within mobile memory budgets.
 const poses={idle:4,walk:6,quick:5,heavy:6,special:6,guard:2,dash:3,stun:3,victory:4},banks=new Map(),portraits=[];
-const LWIDTH=240,LHEIGHT=320,RASTER=1.25,ANCHORX=112,ANCHORY=308;
+const LWIDTH=304,LHEIGHT=384,RASTER=1.25,ANCHORX=136,ANCHORY=354;
 function state(kind,k,n){let q=k/Math.max(1,n-1),f={walk:0,stride:0,stun:0,block:false,dash:0};
  if(kind==="walk"){f.walk=1;f.stride=k/n*Math.PI*2/.92;}
  if(kind==="guard"){f.block=true;f.guardTime=k===0?.1:0;}
@@ -177,9 +177,9 @@ function selectFrame(f,t){let kind=f?.victory?"victory":f?.stun>0?"stun":f?.dash
  return {kind,k:Math.max(0,Math.min(n-1,Math.floor(q*n)))};}
 function person(c,r,x,y,scale,face,f,t){const {kind,k}=selectFrame(f,t),im=frame(r,kind,k);c.save();c.translate(x,y);c.scale(scale*face,scale);c.drawImage(im,-ANCHORX,-ANCHORY,LWIDTH,LHEIGHT);c.restore();return true;}
 function portrait(c,r,w,h,face=1){let id=E.roster.indexOf(r);c.clearRect(0,0,w,h);let bg=grad(c,0,0,w,h,"#234f94","#101a45");c.fillStyle=bg;c.fillRect(0,0,w,h);c.save();c.globalAlpha=.20;poly(c,[[0,h*.56],[w*.75,0],[w,0],[w*.25,h],[0,h]],"#79a6e8",null);c.restore();for(let j=-h;j<w;j+=12)line(c,[[j,h],[j+h,0]],"#8ebcf317",.7);
- c.save();c.translate(face===1?w*.48:w*.52,0);let sc=h/119;c.scale(face*sc,sc);drawFighter(c,r,0,278/(r.height||1),1,1,{walk:0,stride:0,block:false},.3,true);c.restore();
+ c.save();c.translate(face===1?w*.48:w*.52,0);let rh=r.height||1,sc=h/(125*rh);c.scale(face*sc,sc);drawFighter(c,r,0,320*rh,1,1,{walk:0,stride:0,block:false},.3,true);c.restore();
  let shade=grad(c,0,h*.78,0,h,"#111a4000","#111a4088");c.fillStyle=shade;c.fillRect(0,h*.78,w,h*.22);return true;}
 for(let i=0;i<E.roster.length;i++){let p=canvas(480,460);portrait(p.getContext("2d"),E.roster[i],p.width,p.height);portraits.push(p);}
 function verify(){let result=[];for(let r of E.roster){for(let [kind,n] of Object.entries(poses)){let seen=new Set();for(let k=0;k<n;k++){let im=frame(r,kind,k);let data=im.getContext("2d").getImageData(0,0,im.width,im.height).data,count=0,minX=im.width,minY=im.height,maxX=0,maxY=0;for(let y=0;y<im.height;y++)for(let x=0;x<im.width;x++){let a=data[(y*im.width+x)*4+3];if(a>32){count++;minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y)}}if(count<2000||minX<1||minY<1||maxX>=im.width-1||maxY>=im.height-1)throw Error(r.name+" "+kind+" frame "+k+" bounds "+[minX,minY,maxX,maxY]);seen.add(im.toDataURL());}result.push({name:r.name,kind,frames:n,unique:seen.size});}}return result;}
-return {person,portrait,portraits,poses,frame,selectFrame,verify,ready:Promise.resolve(),source:"unified-vector-2d"};
+return {person,portrait,portraits,poses,frame,selectFrame,verify,accents:["#efbf80","#bd96df","#eb936c","#88add9","#f8ae68","#e5c475","#83c8f4","#bda4e3"],ready:Promise.resolve(),source:"unified-vector-2d"};
 })();

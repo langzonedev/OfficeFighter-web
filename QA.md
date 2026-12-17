@@ -41,3 +41,5 @@ User-approved existing art reused, no additional image-generation mockups. Remov
 
 ## 0.9 cohesive art gate
 Removed the composited portrait-head runtime and generated asset dependencies. The new renderer uses one drawing for each character and builds all pose frames and portraits. Browser validates frame bounds and distinct frames, screenshots actual desktop and both phone orientations, and retains engine/campaign tests. See latest workflow evidence. Subjective art approval remains human-owned.
+
+0.9.1: corrected native drawing frame bounds, portrait crop anchor for relative character heights, timed-guard pose differentiation, and removed the last reference to the legacy art object.

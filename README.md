@@ -1,6 +1,6 @@
 # Office Fighter
 
-**0.9 — standalone human-playtest candidate**
+**0.9.1 — standalone human-playtest candidate**
 
 [Play on GitHub Pages](https://langzonedev.github.io/OfficeFighter-web/) (requires Pages deployment to be active).
 
