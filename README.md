@@ -10,3 +10,5 @@ Run locally: serve this directory (e.g. `python -m http.server 8000`) or open in
 
 ## 0.2 art pass
 Daniel and Angus renamed; six original cel-shaded fighters, individual outfits, illustrated versus previews, sunset office stage, contextual dialogue, touch attack buffering, stronger HUD and hit effects. Browser screenshots are generated in the Actions workflow. No main Arcade integration.
+
+Roster: Daniel, Angus, Greg, Jason, Adam and Priya (additional fictional opponent). Their appearances and argument roles are stylised fictional designs, not verified likenesses or claims about real coworkers.

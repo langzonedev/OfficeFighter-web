@@ -8,3 +8,5 @@ Browser smoke test is a required Pages workflow gate: desktop and emulated lands
 
 ## 0.2 — visual and input refinement
 120 complete seeded matches executed against the modified engine in the authoring isolate. Browser gate expanded to check actual damage, buffered touch attacks, fighter names, previews and desktop/mobile screenshot capture. See latest Actions result for browser and deployment evidence. No physical-device or independent visual review claimed.
+
+Roster follow-up: Greg, Jason and Adam names applied to existing gameplay archetypes; Jason's hair and body silhouette updated. Browser gate checks all five requested names. No changes to combat rules.
