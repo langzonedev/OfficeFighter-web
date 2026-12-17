@@ -1,6 +1,6 @@
 # Office Fighter
 
-**0.9.1 — standalone human-playtest candidate**
+**0.9.2 — standalone human-playtest candidate**
 
 [Play on GitHub Pages](https://langzonedev.github.io/OfficeFighter-web/) (requires Pages deployment to be active).
 
@@ -41,3 +41,5 @@ Reuses cropped, approved painted concept portraits, with live labels and 1P/CPU 
 
 ## 0.9 cohesive 2D redraw
 All eight fighters now share a single original ink/cel drawing pipeline: no cropped portraits, detached photographic faces, 3D models or baked 3D environments. Close-up portraits and full-body animation keyframes come from the same drawing and character definitions. Seven original 2D stages share the palette. Browser gate covers desktop and mobile portrait/landscape, every fighter pose family, asset independence, campaign and saved progress. No external art or runtime libraries. The artwork is authored vector/canvas illustration, not independently hand-painted animation cels. Main Arcade remains unchanged.
+
+0.9.2: individual facial silhouettes, shorter beard profiles, natural stance variation and revised portrait framing. Actual alpha bounds of visible fighter frames checked against scoreboard and quote ribbon in browser, including portrait and landscape. Taller portrait fight viewport.

@@ -43,3 +43,5 @@ User-approved existing art reused, no additional image-generation mockups. Remov
 Removed the composited portrait-head runtime and generated asset dependencies. The new renderer uses one drawing for each character and builds all pose frames and portraits. Browser validates frame bounds and distinct frames, screenshots actual desktop and both phone orientations, and retains engine/campaign tests. See latest workflow evidence. Subjective art approval remains human-owned.
 
 0.9.1: corrected native drawing frame bounds, portrait crop anchor for relative character heights, timed-guard pose differentiation, and removed the last reference to the legacy art object.
+
+0.9.2 visual review: 0.9.1 screenshots exposed scoreboard overlap on taller characters, similar beard shapes and small portrait arena. Introduced actual sprite alpha bound checks and dynamic actor placement below HUD, revised faces, distinct stances and taller portrait viewport. Rerun all existing gates.

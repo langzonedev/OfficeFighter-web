@@ -52,3 +52,13 @@
  #select .careerMatch canvas{height:auto;aspect-ratio:1.22;object-fit:cover;object-position:center 30%}
  #select .careerTitle{padding:8px}#select .careerTitle strong{font-size:17px}
 }
+
+/* Keep the entire face below the scoreboard on all viewports. Portrait gets
+   a taller playfield and proper two-row thumb targets instead of a tiny letterbox. */
+@media(max-width:699px) and (orientation:portrait){
+ main:has(#fight:not([hidden])){justify-content:center;padding:7px 6px}
+ #fight .arena{height:clamp(250px,43dvh,350px);aspect-ratio:auto;width:100%;max-height:none}
+ #fight .fighthead{min-height:40px}
+ #fight .controls button{min-height:52px}
+ #fight .hint{max-width:38em;margin:7px auto 0}
+}

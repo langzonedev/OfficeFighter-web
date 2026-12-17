@@ -49,6 +49,6 @@ function paint(id){if(cache[id])return cache[id];let cv=document.createElement("
  let v=c.createRadialGradient(480,255,170,480,255,560);v.addColorStop(0,"#19213c00");v.addColorStop(1,"#12162b66");rect(c,0,0,960,540,v);
  cache[id]=cv;return cv;}
  function idFor(s,chapter){return chapter!==null?chapter:({PROCRASTINATION:1,"F1 TEAM LOYALTY":2,"RESTART OR REINSTALL":3,"MEETING ETIQUETTE":4,"ENGINEERING STANDARDS":5,"MEETING PRIORITIES":6})[s.topic]??0}
- function draw(c,s,chapter){let id=idFor(s,chapter);c.drawImage(paint(id),0,0);return id}
+ function draw(c,s,chapter,h=540){let id=idFor(s,chapter),plate=paint(id);if(h<=540){c.drawImage(plate,0,0);return id;}let extra=h-540,base=Math.min(h,625);c.drawImage(plate,0,0,960,base);if(h>base){rect(c,0,base,960,h-base,gr(c,0,base,0,h,"#4a526b","#313c58"));for(let x=-500;x<1500;x+=125)line(c,[[480+(x-480)*.65,base],[x,h]],"#29395355",1);for(let y=base+30;y<h;y+=55)line(c,[[0,y],[960,y]],"#26375255",1);}return id}
  return {names,idFor,draw,paint,source:"original-2d-stage"};
 })();
