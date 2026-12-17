@@ -121,9 +121,9 @@ const gauntlet = function gauntlet(E, check) {
   check(jason.build === "runner" && jason.beard === "trimmed" && jason.body < greg.body, "Jason art");
   check(bossArt.height < jason.height && bossArt.build === "fit", "short fit boss");
   check(
-    E.roster.length === 9 &&
+    E.roster.length === 11 &&
       E.roster.map((r) => r.name).join(",") ===
-        "Daniel,Angus,Greg,Jason,Adam,Christien,Jordan,Hayensie,Drakey",
+        "Daniel,Angus,Greg,Jason,Adam,Christien,Jordan,Hayensie,Drakey,Tony,Cherwyn",
     "team roster",
   );
   return scores;
@@ -264,7 +264,31 @@ for (let id = 0; id < E.roster.length; id++) {
     assert.equal(s.p.meter, 0);
   }
 }
-assert.equal(variants.size, 9);
+assert.equal(variants.size, E.roster.length);
+assert.deepEqual(
+  E.roster.filter((r) => r.bonus).map((r) => r.name),
+  ["Tony", "Cherwyn"],
+);
+for (const id of [9, 10]) {
+  const r = E.roster[id];
+  for (const s of [E.create(id, 3), E.create(5, id)]) assert.equal(s.topic, r.topic);
+  const s = E.create(id, 6);
+  E.attempt(s.p, "quick", s.topic);
+  assert.equal(s.p.line, r.lines[0]);
+  E.attempt(s.e, "heavy", s.topic);
+  assert.ok(s.e.line);
+}
+for (const move of ["quick", "heavy", "special"]) {
+  const tony = E.moveFor({ id: 9 }, move);
+  assert.ok(tony.wind < E.moves[move].wind && tony.damage > E.moves[move].damage);
+}
+for (const type of ["parry", "special", "quick", "heavy"]) {
+  assert.ok(E.deservesCheer({ who: "p", type, chain: 3 }));
+  assert.ok(!E.deservesCheer({ who: "e", type, chain: 3 }));
+}
+for (const type of ["block", "miss", "dash", "quick", "heavy", "round", "break"]) {
+  assert.ok(!E.deservesCheer({ who: "p", type, chain: 2 }));
+}
 
 // Use the browser's fixed 120 Hz step, sampling controls every fourth tick.
 // Compare repeated heavy attacks with a player who watches the wind-up.
@@ -305,7 +329,10 @@ assert.ok(runs[0][0] > runs[0].at(-1));
 function tapMatch(level, stage, n) {
   let seed = 123 + n * 91;
   const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
-  const s = stage < 0 ? E.create(n % 9, (n + 1) % 9, null, level) : E.campaignMatch(stage, level);
+  const s =
+    stage < 0
+      ? E.create(n % E.roster.length, (n + 1) % E.roster.length, null, level)
+      : E.campaignMatch(stage, level);
   let next = 0.55;
   for (let i = 0; i < 40000 && !s.over; i++) {
     const gap = s.e.x - s.p.x;

@@ -4,7 +4,7 @@
 
 An original 2D arcade game about winning office arguments. Take Jordan from the first day of work to the final sign-off, or pick any two colleagues in **Free Play** for a match against the CPU.
 
-![Free Play fighter selection with all nine portraits](docs/roster.webp)
+![Free Play fighter selection with the nine starting portraits](docs/roster.webp)
 
 ## First match
 
@@ -49,9 +49,20 @@ Drakey, the Senior Technical Officer, joins by remote connection. Hayensie, the 
 
 ![Drakey sends a Remote Override from the server room](docs/remote.webp)
 
-In Free Play, pick Jordan against a colleague to visit their stage. Pick Jason on either side for the F1 lounge.
+## After the final sign-off
 
-The fighters and dialogue are stylised fictional interpretations. Version 1.3 has nine painted portraits, 144 full-body animation cels and eight stages.
+Beat Christien on any difficulty to unlock **Tony** and **Cherwyn** as players and opponents in Free Play. If you already finished the campaign, open Free Play in the same browser. Restarting Jordan’s career keeps both fighters unlocked.
+
+| Fighter | Special | Home stage |
+| --- | --- | --- |
+| Tony, Linux Specialist | Root Access sends a `sudo` command across the room. His regular strikes are faster and stronger, too. | Server Room |
+| Cherwyn, Agile Lead | Scope Creep adds a stack of last-minute tickets to the sprint. | Sprint Room |
+
+A bonus fighter brings their own stage. If both take part, the player hosts. To visit a regular colleague’s stage, pick Jordan against them.
+
+Watch the corner after a parry, a special or a three-hit combo. Someone in the office might have seen it, too.
+
+The fighters and dialogue are stylised fictional interpretations. Version 1.4 has eleven painted portraits, 176 full-body animation cels and ten stages.
 Canvas renders the original AI-generated artwork from local sprite sheets. The pixel font is [Press Start 2P](art/OFL.txt). The game ships without source photos, accounts, analytics or external runtime services.
 
 ## Run locally

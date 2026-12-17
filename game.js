@@ -34,6 +34,7 @@
     camX = 480,
     camZoom = 1,
     cutIn = null,
+    cameoAge = null,
     slowFlash = 0;
   const SAVE = "office-fighter-career-v2",
     RECORDS = "office-fighter-records-v2";
@@ -53,6 +54,13 @@
           ? { score: rec[i].score, grade: rec[i].grade }
           : null,
       );
+  } catch {}
+  // The last rank survives career resets. Older completed saves can lack ranks.
+  const UNLOCK = "office-fighter-bonus";
+  let unlocked = careerIndex === E.campaign.length || !!careerRecords.at(-1);
+  try {
+    unlocked ||= localStorage.getItem(UNLOCK) === "1";
+    if (unlocked) localStorage.setItem(UNLOCK, "1");
   } catch {}
   const color = (c, a, b, x, y, w, h) => {
     let q = c.createLinearGradient(x, y, x + w, y + h);
@@ -180,29 +188,31 @@
     try {
       const now = ac.currentTime;
       let freqs =
-        type === "round"
-          ? [262, 330, 392, 523]
-          : type === "parry"
-            ? [880, 1320, 1760]
-            : type === "special"
-              ? [110, 165, 220]
-              : type === "break"
-                ? [90, 130]
-                : type === "dash"
-                  ? [480, 220]
-                  : type === "block"
-                    ? [610, 300]
-                    : type === "heavy"
-                      ? [190, 95]
-                      : [330, 165];
+        type === "testi"
+          ? [659, 988, 1319]
+          : type === "round"
+            ? [262, 330, 392, 523]
+            : type === "parry"
+              ? [880, 1320, 1760]
+              : type === "special"
+                ? [110, 165, 220]
+                : type === "break"
+                  ? [90, 130]
+                  : type === "dash"
+                    ? [480, 220]
+                    : type === "block"
+                      ? [610, 300]
+                      : type === "heavy"
+                        ? [190, 95]
+                        : [330, 165];
       freqs.forEach((freq, i) => {
         let o = ac.createOscillator(),
           v = ac.createGain();
         o.type = type === "special" ? "sawtooth" : i ? "sine" : "triangle";
-        let st = now + i * (type === "round" ? 0.11 : 0.025);
+        let st = now + i * (type === "round" || type === "testi" ? 0.11 : 0.025);
         o.frequency.setValueAtTime(freq, st);
         o.frequency.exponentialRampToValueAtTime(
-          Math.max(40, freq * (type === "parry" ? 1.5 : 0.48)),
+          Math.max(40, freq * (type === "parry" || type === "testi" ? 1.5 : 0.48)),
           st + 0.12 + i * 0.025,
         );
         v.gain.setValueAtTime(0.001, st);
@@ -356,7 +366,24 @@
         }
       return;
     }
-    if (stamp === "RAM" || stamp === "SSH") {
+    if (stamp === "KANBAN") {
+      // A stack of extra tickets for the sprint.
+      for (const [x, y, paper] of [
+        [-36, -28, hue],
+        [-27, -20, "#ffe66b"],
+        [-18, -12, "#8affed"],
+      ]) {
+        g.fillStyle = ink;
+        g.fillRect(x - 2, y - 2, 53, 41);
+        g.fillStyle = paper;
+        g.fillRect(x, y, 49, 37);
+        g.fillStyle = ink;
+        g.fillRect(x + 7, y + 10, 34, 3);
+        g.fillRect(x + 7, y + 18, 23, 3);
+      }
+      return;
+    }
+    if (stamp === "RAM" || stamp === "SSH" || stamp === "sudo") {
       if (stamp === "RAM")
         for (let i = -24; i <= 24; i += 8) {
           g.fillStyle = white;
@@ -370,7 +397,7 @@
       g.textAlign = "center";
       g.fillStyle = "#80ffed";
       g.font = "bold 20px monospace";
-      g.fillText(stamp === "RAM" ? stamp : ">SSH", 0, 7);
+      g.fillText(stamp === "SSH" ? ">SSH" : stamp, 0, 7);
       return;
     }
     poly(
@@ -403,9 +430,19 @@
     const big = a.move === "special",
       heavy = a.move === "heavy";
     const hue = big
-      ? ["#ff7330", "#b586ff", "#ff4058", "#48ffe4", "#ffb900", "#9894ff", "#2fd6ff", "#ff6a91", "#52ecff"][
-          f.id
-        ]
+      ? [
+          "#ff7330",
+          "#b586ff",
+          "#ff4058",
+          "#48ffe4",
+          "#ffb900",
+          "#9894ff",
+          "#2fd6ff",
+          "#ff6a91",
+          "#52ecff",
+          "#a4ff32",
+          "#ff54aa",
+        ][f.id]
       : face === 1
         ? "#ffbe29"
         : "#34fff1";
@@ -675,6 +712,18 @@
       g.fillText(R[cutIn.id].special.toUpperCase(), left ? 84 : -84, 40, 356);
       g.restore();
     }
+    if (cameoAge !== null && cameoAge < 1.35) {
+      // Slide in above the captions, independent of the arena camera.
+      const progress = Math.min(1, cameoAge / 0.17, (1.35 - cameoAge) / 0.23);
+      const size = Math.min(228, room * 0.59);
+      g.save();
+      g.translate(960 - size * (1 - (1 - progress) ** 3), quoteY);
+      g.drawImage(SpriteArt.testi, 0, -size, size, size);
+      g.translate(size * 0.51, -size * 0.94);
+      g.rotate(-0.1);
+      captionFx(g, "TESTI!", 0, 0, size * 0.21, "#ffed52");
+      g.restore();
+    }
     const opening = s.time > 59.2;
     if (s.phase === "result" || opening) {
       const round = s.phase === "result";
@@ -767,7 +816,7 @@
             ? "DEBATE DRAWN"
             : "OUT-ARGUED";
       $("resultSub").textContent = complete
-        ? "From intern to office legend. Somehow, no work was done."
+        ? "Tony and Cherwyn unlocked! Pick either fighter in Free Play."
         : won
           ? replayMatch
             ? "Best grade recorded. Return to the ladder."
@@ -804,6 +853,13 @@
     const next = E.advance(matchStage, s);
     if (next > careerIndex) {
       careerIndex = next;
+      if (next === E.campaign.length && !unlocked) {
+        unlocked = true;
+        try {
+          localStorage.setItem(UNLOCK, "1");
+        } catch {}
+        buildRoster();
+      }
       saveCareer();
     }
   }
@@ -842,7 +898,13 @@
         for (let [k, expiry] of queued) if (s.p.action?.move === k) queued.delete(k);
         if (s.over) commitCareerVictory();
       }
+      // Roll only for a landed highlight, once per event, at most one visit per match.
+      if (cameoAge !== null) cameoAge += dt;
       for (let e of events) {
+        if (cameoAge === null && E.deservesCheer(e) && Math.random() < 0.04) {
+          cameoAge = 0;
+          beep("testi");
+        }
         if (e.type === "round") beep("round");
         if (
           e.type === "counter" ||
@@ -887,7 +949,7 @@
     let old = $("opponent").value;
     $("opponent").replaceChildren();
     R.forEach((r, i) => {
-      if (i !== pick) {
+      if (i !== pick && (!r.bonus || unlocked)) {
         let o = document.createElement("option");
         o.value = i;
         o.textContent = r.fullName || r.name;
@@ -912,30 +974,37 @@
     $("signature").textContent = "SPECIAL / " + R[pick].special;
   }
   $("opponent").addEventListener("change", preview);
-  R.forEach((r, i) => {
-    let b = document.createElement("button");
-    b.className = "card";
-    b.dataset.fighter = r.name;
-    b.style.order = String([6, ...E.campaign.map((c) => c.opponent)].indexOf(i));
-    if (r.name === "Christien") b.classList.add("boss");
-    b.setAttribute("aria-pressed", "false");
-    let c = document.createElement("canvas");
-    c.width = 384;
-    c.height = 512;
-    SpriteArt.portrait(c.getContext("2d"), r, 384, 512);
+  function buildRoster() {
+    $("roster").replaceChildren();
+    $("roster").classList.toggle("expanded", unlocked);
+    R.forEach((r, i) => {
+      if (r.bonus && !unlocked) return;
+      let b = document.createElement("button");
+      b.className = "card";
+      b.dataset.fighter = r.name;
+      b.style.order = String(r.bonus ? i : [6, ...E.campaign.map((c) => c.opponent)].indexOf(i));
+      if (r.bonus) b.classList.add("bonus");
+      if (r.name === "Christien") b.classList.add("boss");
+      b.setAttribute("aria-pressed", "false");
+      let c = document.createElement("canvas");
+      c.width = 384;
+      c.height = 512;
+      SpriteArt.portrait(c.getContext("2d"), r, 384, 512);
 
-    let n = document.createElement("strong"),
-      d = document.createElement("small");
-    n.textContent = r.name;
-    d.textContent = r.role;
-    b.append(c, n, d);
-    b.onclick = () => {
-      pick = i;
-      options();
-    };
-    $("roster").append(b);
-  });
-  options();
+      let n = document.createElement("strong"),
+        d = document.createElement("small");
+      n.textContent = r.name;
+      d.textContent = r.role;
+      b.append(c, n, d);
+      b.onclick = () => {
+        pick = i;
+        options();
+      };
+      $("roster").append(b);
+    });
+    options();
+  }
+  buildRoster();
   function saveCareer() {
     try {
       localStorage.setItem(SAVE, JSON.stringify(careerIndex));
@@ -1005,7 +1074,7 @@
       : "CHAPTER 0" + (careerIndex + 1) + " / " + step.rank;
     $("careerOpponent").textContent = done ? "OFFICE LEGEND" : (op.fullName || op.name) + " — " + step.title;
     $("careerBrief").textContent = done
-      ? "You made it from induction to final sign-off. Replay the career or try free play."
+      ? "Tony and Cherwyn are ready for Free Play. Your best ranks are saved."
       : step.brief;
     $("careerStart").textContent = done
       ? "REPLAY CHAPTER 1"
@@ -1027,7 +1096,11 @@
     startCareer(careerIndex === E.campaign.length ? 0 : careerIndex);
   };
   $("careerReset").onclick = () => {
-    if (confirm("Restart Jordan's career? Completed challenges will reset. Best ranks will be retained.")) {
+    if (
+      confirm(
+        "Restart Jordan's career? Completed challenges will reset. Best ranks and unlocked fighters will be retained.",
+      )
+    ) {
       careerIndex = 0;
       saveCareer();
       renderCareer();
@@ -1061,6 +1134,7 @@
     camX = 480;
     camZoom = 1;
     cutIn = null;
+    cameoAge = null;
     slowFlash = 0;
     $("select").hidden = true;
     $("fight").hidden = false;
@@ -1222,6 +1296,7 @@
               replayMatch,
               careerRecords: careerRecords.slice(),
               level: s.level,
+              cameoAge,
               logLength: history.length,
               difficulty: s.difficulty,
               stats: { ...s.stats },

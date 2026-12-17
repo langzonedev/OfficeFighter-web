@@ -1,4 +1,4 @@
-# Office Fighter 1.3 playtest checks
+# Office Fighter 1.4 playtest checks
 
 ## Automated gauntlet
 
@@ -11,16 +11,22 @@ npx playwright install chromium
 node browser-test.cjs
 ```
 
-The local 1.3 run passed 1,368 seeded matches. The first 1,008 exercise Classic. Another 360 use spaced taps to compare the three CPU settings. Counts below are scripted wins and do not measure human difficulty.
+The local 1.4 run passed 1,520 seeded matches. The first 1,160 exercise Classic. Another 360 use spaced taps to compare the three CPU settings. Counts below are scripted wins and do not measure human difficulty.
 
-- Free Play covered all 72 ordered non-mirror pairs across four strategies. Quick-only won 48, heavy plus signature won 40, mixed with blocking won 53 and intermittent attacks won 31.
+- Free Play covered all 110 ordered non-mirror pairs across four strategies. Quick-only won 68, heavy plus signature won 67, mixed with blocking won 81 and intermittent attacks won 51.
 - The original career suite ran 30 matches per chapter, 240 total. Jordan won 30, 30, 30, 27, 21, 25, 10 and 6 respectively.
 - The extra 480 career matches used the live 120 Hz simulation step. Against Christien, intermittent guard won 2 of 30. Timed guard won 24 of 30.
-- Individual checks cover damage, range edges for all nine signatures, meter, dash, parry, guard break, chains, timeouts, progression and grades.
+- Individual checks cover damage, range edges for all eleven signatures, meter, dash, parry, guard break, chains, timeouts, progression and grades.
 
-The spaced-tap check attempts an attack roughly every 0.85 seconds in range, with no guarding. Each level played 24 matches each in Free Play and against Angus, Adam, Jason and Christien. Easy won 108 of 120, Normal won 38 and Classic won 20. Against Christien, Easy won 13 of 24.
+The spaced-tap check attempts an attack roughly every 0.85 seconds in range, with no guarding. Each level played 24 matches each in Free Play and against Angus, Adam, Jason and Christien. Easy won 108 of 120, Normal won 41 and Classic won 20. Against Christien, Easy won 13 of 24.
 
-The local Edge run checked the embedded font, nine distinct portraits and nine backgrounds including the menu skyline. It audited 144 full-body cels for visible bounds and variation and checked all 90 pose families. Browser inputs triggered every signature, cleared all eight chapters, checked 1.1 save migration, immediate saves and reloads, and exercised replay, rematch, sound switching, touch input, pause, rotation and focus loss. Game layouts were checked in desktop and mobile emulation from 320 × 568 to 1920 × 1080. Two simultaneous touches held an attack while sliding between directions. Tests also checked caption stability during a combo, transcript entries, difficulty changes and persistence, minimum 44-pixel controls, left and right thumb separation and close-range landscape framing. GitHub Actions runs the same tests in Chromium and archives screenshots.
+The local Chromium run checked the embedded font, eleven distinct portraits and eleven backgrounds including the menu skyline. It audited 176 full-body cels for visible bounds and variation and checked all 110 pose families. Browser inputs triggered every signature, cleared all eight chapters, checked 1.1 save migration, immediate saves and reloads, and exercised replay, rematch, sound switching, touch input, pause, rotation and focus loss. Game layouts were checked in desktop and mobile emulation from 320 × 568 to 1920 × 1080. Two simultaneous touches held an attack while sliding between directions. Tests also checked caption stability during a combo, transcript entries, difficulty changes and persistence, minimum 44-pixel controls, left and right thumb separation and close-range landscape framing. GitHub Actions runs the same tests in Chromium and archives screenshots.
+
+## Campaign rewards and cameo
+
+Fresh saves start with nine choices. The final career victory unlocks two extra fighters on both sides of Free Play. The tests cover old completed saves, new victories, persistence through a career reset, touch selection and each fighter’s stage and signature.
+
+Testi has a 4% chance per player parry, landed special or third and later hit of a chain. A seeded Tony vs Cherwyn match checks his entrance, disappearance and reset for a new match. Misses, blocked attacks and CPU hits are ineligible.
 
 ## Human playtest
 

@@ -196,6 +196,34 @@ const E = (function officeEngine() {
         "Fixed it while you were on mute.",
       ],
     },
+    {
+      name: "Tony",
+      linux: true,
+      role: "Linux Specialist",
+      body: 0.97,
+      height: 1.01,
+      bonus: true,
+      special: "Root Access",
+      stamp: "sudo",
+      topic: "LINUX UPTIME",
+      lines: ["Fixed.", "Check the logs.", "No reboot.", "Permissions."],
+    },
+    {
+      name: "Cherwyn",
+      role: "Agile Lead",
+      body: 0.92,
+      height: 0.95,
+      bonus: true,
+      special: "Scope Creep",
+      stamp: "KANBAN",
+      topic: "SPRINT PLANNING",
+      lines: [
+        "Stand-up time. Any blockers?",
+        "Move it on the Kanban board.",
+        "That’s next sprint!",
+        "Let’s take it to the retro.",
+      ],
+    },
   ];
   const campaign = [
     {
@@ -380,8 +408,15 @@ const E = (function officeEngine() {
     [320, 0.44, 26],
     [310, 0.54, 32],
     [355, 0.5, 25],
+    [380, 0.34, 36],
+    [340, 0.41, 29],
   ];
+  const tonyMoves = {
+    quick: { ...moves.quick, wind: 0.125, damage: 8 },
+    heavy: { ...moves.heavy, wind: 0.27, damage: 17 },
+  };
   function moveFor(f, move) {
+    if (roster[f.id].linux && move !== "special") return tonyMoves[move];
     if (move !== "special") return moves[move];
     const [range, wind, damage] = signatures[f.id];
     return { ...moves.special, range, wind, damage };
@@ -423,7 +458,11 @@ const E = (function officeEngine() {
   }
   function create(a, b, difficulty = null, level = "easy") {
     // Jordan visits each opponent's room. Daniel and Angus have their own ongoing debate.
-    const host = [3, 5].find((id) => a === id || b === id) ?? (b === 6 ? a : b);
+    const host = roster[a].bonus
+      ? a
+      : roster[b].bonus
+        ? b
+        : ([3, 5].find((id) => a === id || b === id) ?? (b === 6 ? a : b));
     const topic = (a === 0 && b === 1) || (a === 1 && b === 0) ? "HOW MUCH MILK?" : roster[host].topic;
     return {
       difficulty,
@@ -459,6 +498,18 @@ const E = (function officeEngine() {
     ],
   ];
   const replies = {
+    "LINUX UPTIME": [
+      "Did you just fix production?",
+      "You typed one command!",
+      "How long has that been running?",
+      "Teach me that shortcut.",
+    ],
+    "SPRINT PLANNING": [
+      "My blocker is this meeting.",
+      "I moved it to Done!",
+      "It was only three points.",
+      "Can we retro the retro?",
+    ],
     "ICED LATTE RATIOS": [
       "That's barely a splash!",
       "The ice takes up half the cup!",
@@ -521,7 +572,8 @@ const E = (function officeEngine() {
       const n = f.spoken++;
       const debate = topic === "HOW MUCH MILK?" && latteDebate[f.id];
       const reply = topic !== r.topic && replies[topic];
-      if (debate) f.line = debate[n % debate.length];
+      if (r.linux) f.line = r.lines[n % r.lines.length];
+      else if (debate) f.line = debate[n % debate.length];
       else if (!reply) f.line = r.lines[n % r.lines.length];
       else if (f.id === 6) f.line = reply[n % reply.length];
       else {
@@ -784,7 +836,16 @@ const E = (function officeEngine() {
     }
     return s;
   }
+  function deservesCheer(event) {
+    return (
+      event.who === "p" &&
+      (event.type === "parry" ||
+        event.type === "special" ||
+        (event.chain >= 3 && (event.type === "heavy" || event.type === "quick")))
+    );
+  }
   return {
+    deservesCheer,
     roster,
     moves,
     moveFor,

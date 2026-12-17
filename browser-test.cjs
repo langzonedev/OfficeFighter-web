@@ -31,7 +31,7 @@ const http = require("node:http");
       () =>
         OfficeStage.source === "pixel-office" &&
         SpriteArt.source === "arcade-cels" &&
-        SpriteArt.portraits.length === 9 &&
+        SpriteArt.portraits.length === 11 &&
         !document.querySelector("#app").hidden,
       {},
       { timeout: 30000 },
@@ -50,19 +50,22 @@ const http = require("node:http");
       return {
         font: (await document.fonts.load("12px Arcade")).length,
         faces: distinct(SpriteArt.portraits),
-        scenes: distinct(Array.from({ length: 9 }, (_, i) => OfficeStage.paint(i))),
+        scenes: distinct(Array.from({ length: 11 }, (_, i) => OfficeStage.paint(i))),
       };
     });
-    assert.deepEqual(assets, { font: 1, faces: 9, scenes: 9 });
+    assert.deepEqual(assets, { font: 1, faces: 11, scenes: 11 });
     const artAudit = await p.evaluate(() => SpriteArt.verify());
-    assert.equal(artAudit.length, 90);
+    assert.equal(artAudit.length, 110);
     assert.ok(
       artAudit.every((x) => x.unique >= 2),
       "each pose family includes distinct artwork",
     );
-    console.log("ART_AUDIT", artAudit.length, 9 * 16, "frames");
+    console.log("ART_AUDIT", artAudit.length, 11 * 16, "frames");
     await p.screenshot({ path: "screenshots/desktop-career.png" });
     assert.equal(await p.locator("header .difficulty").inputValue(), "easy");
+    assert.equal(await p.locator(".card").count(), 9);
+    assert.equal(await p.locator("#opponent option").count(), 8);
+    assert.equal(await p.locator(".bonus").count(), 0);
     await p.locator("header .difficulty").selectOption("classic");
     await p.locator("#sound").click();
     assert.equal(await p.locator("#sound").innerText(), "SOUND ON");
@@ -122,17 +125,17 @@ const http = require("node:http");
     await p.locator("#freeMode").click();
     await p.evaluate(() => window.scrollTo(0, 0));
     await p.screenshot({ path: "screenshots/desktop-select.png" });
-    assert.equal(await p.locator(".card").count(), 9);
+    assert.equal(await p.locator(".card").count(), 11);
     const portraits = await p.locator(".card canvas").evaluateAll((cs) => cs.map((c) => c.toDataURL()));
-    assert.equal(new Set(portraits).size, 9, "unique roster portraits");
+    assert.equal(new Set(portraits).size, 11, "unique roster portraits");
     const previews = [];
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < 11; i++) {
       await p.locator(".card").nth(i).click();
       assert.equal(await p.locator(".card").nth(i).getAttribute("aria-pressed"), "true");
-      assert.equal(await p.locator("#opponent option").count(), 8);
+      assert.equal(await p.locator("#opponent option").count(), 10);
       previews.push(await p.locator("#leftPortrait").evaluate((c) => c.toDataURL()));
     }
-    assert.equal(new Set(previews).size, 9, "distinct selected previews");
+    assert.equal(new Set(previews).size, 11, "distinct selected previews");
     assert.match(await p.locator(".card").nth(0).innerText(), /Daniel/i);
     assert.match(await p.locator(".card").nth(1).innerText(), /Angus/i);
     assert.match(await p.locator(".card").nth(2).innerText(), /Greg/i);
@@ -166,6 +169,8 @@ const http = require("node:http");
       ["Jason", 5],
       ["Hayensie", 6],
       ["Christien", 7],
+      ["Tony", 8],
+      ["Cherwyn", 9],
     ]) {
       await p.locator('[data-fighter="' + character + '"]').click();
       await p.locator("#opponent").selectOption("6");
@@ -212,7 +217,7 @@ const http = require("node:http");
     await p.reload();
     await p.waitForSelector("#careerStart");
     await p.locator("#freeMode").click();
-    assert.equal(await p.locator(".card").count(), 9);
+    assert.equal(await p.locator(".card").count(), 11);
     let m = await browser.newPage({
       viewport: { width: 844, height: 390 },
       isMobile: true,
@@ -355,6 +360,8 @@ const http = require("node:http");
       if (stage < 7) await cp.locator("#back").click();
     }
     assert.equal(final.stored, "8");
+    assert.equal(await cp.locator(".bonus").count(), 2);
+    assert.equal(await cp.locator("#opponent option").count(), 10);
     await cp.evaluate(() => {
       for (let i = 0; i < 90; i++) stepOfficeFrame();
     });
@@ -452,6 +459,17 @@ const http = require("node:http");
     await phone.locator("#back").tap();
     await phone.locator("#freeMode").tap();
     await phone.screenshot({ path: "screenshots/portrait-select.png", fullPage: true });
+    await phone.evaluate(() => localStorage.setItem("office-fighter-career-v2", "8"));
+    await phone.reload();
+    await phone.locator("#freeMode").tap();
+    await phone.locator("[data-fighter=Cherwyn]").tap();
+    await phone.locator("#opponent").selectOption("9");
+    await phone.screenshot({path:"screenshots/bonus-portrait.png",fullPage:true});
+    await phone.locator("#start").tap();
+    assert.equal(await phone.evaluate(() => officeQA().enemy), "Tony");
+    await phone.locator("#back").tap();
+    await phone.setViewportSize({width:844,height:390});
+    await phone.screenshot({path:"screenshots/bonus-landscape.png",fullPage:true});
     // Resize the same match to cover rotation and smaller browser heights.
     for (const [width, height] of [
       [320, 568],
@@ -522,7 +540,7 @@ const http = require("node:http");
     await phone.locator("#back").tap();
     // Capture the actual signature release in an unmodified free-play match.
     await cp.locator("#freeMode").click();
-    for (let id = 0; id < 9; id++) {
+    for (let id = 0; id < 11; id++) {
       await cp.locator(".card").nth(id).click();
       await cp.locator("#opponent").selectOption(id === 0 ? "1" : id === 6 ? "8" : "6");
       await cp.locator("#start").click();
@@ -560,12 +578,47 @@ const http = require("node:http");
       if (id === 0) await cp.screenshot({ path: "screenshots/impact.png" });
       await cp.locator("#back").click();
     }
+    await cp.locator('[data-fighter="Tony"]').click();
+    await cp.locator("#opponent").selectOption("10");
+    await cp.locator("#start").click();
+    const visit = await cp.evaluate(() => {
+      const key = k => window.dispatchEvent(new KeyboardEvent("keydown", {key:k, repeat:true}));
+      // This seeded match lands a qualifying hit and wins the 4% roll.
+      seedOffice(34);
+      key("d");
+      key("k");
+      for (let n = 0; n < 240; n++) {
+        if (officeQA().p.meter >= 60) key("l");
+        stepOfficeFrame();
+        if (officeQA().cameoAge !== null) {
+          for (let j = 0; j < 9; j++) stepOfficeFrame();
+          break;
+        }
+      }
+      return officeQA();
+    });
+    assert.equal(visit.player,"Tony");
+    assert.equal(visit.enemy,"Cherwyn");
+    assert.ok(visit.cameoAge > 0 && visit.cameoAge < 1.35);
+    await cp.screenshot({path:"screenshots/testi.png"});
+    await cp.evaluate(() => {for(let i=0;i<60;i++)stepOfficeFrame()});
+    assert.ok(await cp.evaluate(() => officeQA().cameoAge > 1.35));
+    await cp.locator("#back").click();
+    await cp.locator("#start").click();
+    assert.equal(await cp.evaluate(() => officeQA().cameoAge),null);
+    await p.locator("#careerMode").click();
+    p.once("dialog", dialog => dialog.accept());
+    await p.locator("#careerReset").click();
+    await p.reload();
+    await p.waitForSelector("#careerStart");
+    assert.match(await p.locator("#careerProgress").innerText(), /0 \/ 8/);
+    assert.equal(await p.locator(".bonus").count(),2);
     const sheet = await p.evaluate(() => {
       let c = document.createElement("canvas");
       c.width = 720;
-      c.height = 960;
+      c.height = 1280;
       let g = c.getContext("2d");
-      for (let i = 0; i < 9; i++) {
+      for (let i = 0; i < 11; i++) {
         let x = (i % 3) * 240,
           y = Math.floor(i / 3) * 320;
         g.fillStyle = "#243757";

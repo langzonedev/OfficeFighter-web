@@ -354,6 +354,37 @@ kbd {
   gap: 4px;
   box-shadow: 0 0 0 2px #9181d0;
 }
+.roster.expanded {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.expanded .card {
+  grid-column: span 2;
+}
+.expanded .bonus {
+  grid-column: span 3;
+  background: linear-gradient(120deg, #19227e, #680d70);
+}
+@media (min-height: 541px) {
+  .expanded .card canvas {
+    height: clamp(56px, 8.1dvh, 108px);
+    object-position: center 34%;
+  }
+  .expanded .bonus {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .expanded .bonus canvas {
+    width: 40%;
+    height: clamp(54px, 8dvh, 95px);
+    object-position: center 26%;
+  }
+  .expanded .bonus strong {
+    order: 0;
+    flex: 1;
+    font-size: clamp(7px, 1.65vw, 11px);
+  }
+}
 .card {
   position: relative;
   padding: 0;
@@ -1053,6 +1084,15 @@ body:has(#fight:not([hidden])) :is(#skyline, header, footer) {
     grid-template-columns: repeat(9, minmax(0, 1fr));
     gap: 4px;
     margin-top: 10px;
+  }
+  .roster.expanded {
+    grid-template-columns: repeat(11, minmax(0, 1fr));
+  }
+  .expanded .card {
+    grid-column: auto;
+  }
+  .expanded .card strong {
+    font-size: clamp(4px, 0.8vw, 8px);
   }
   .card strong {
     font-size: clamp(5px, 0.98vw, 9px);

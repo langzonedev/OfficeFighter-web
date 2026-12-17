@@ -9,16 +9,18 @@ const OfficeStage = (() => {
     "Race Lounge",
     "Gold Coast Lab",
     "Executive Parking",
+    "Server Room",
+    "Sprint Room",
   ];
-  const cells = [8, 1, 4, 9, 3, 2, 10, 11, 7];
+  const cells = [8, 1, 4, 9, 3, 2, 10, 11, 12, 13, 7];
   const plates = [];
   const ready = Promise.all(
-    [0, 1, 2].map(async (page) => {
+    [0, 1, 2, 3].map(async (page) => {
       const sheet = new Image();
       sheet.src = "art/stages-" + page + ".webp";
       await sheet.decode();
       const w = Math.floor(sheet.naturalWidth / 2),
-        h = Math.floor(sheet.naturalHeight / 2);
+        h = Math.floor(sheet.naturalHeight / (page === 3 ? 1 : 2));
       for (let i = 0; i < 4; i++) {
         const index = cells.indexOf(page * 4 + i);
         if (index < 0) continue;
@@ -36,6 +38,8 @@ const OfficeStage = (() => {
   function idFor(s, chapter) {
     if (chapter != null) return chapter;
     if (s.topic === "HOW MUCH MILK?") return 1;
+    if (s.topic === "LINUX UPTIME") return 8;
+    if (s.topic === "SPRINT PLANNING") return 9;
     const index = E.campaign.findIndex((c) => E.roster[c.opponent].topic === s.topic);
     return index >= 0 ? index : 0;
   }

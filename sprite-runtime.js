@@ -27,7 +27,9 @@ const SpriteArt = (() => {
     im.src = "art/" + path + ".webp?v=120";
     return im;
   }
-  const faces = image("roster");
+  const faces = image("roster"),
+    bonus = image("bonus"),
+    testi = image("testi");
   for (let i = 0; i < E.roster.length; i++) sheets.push(image("fighter-" + i));
   function canvas(w, h) {
     const c = document.createElement("canvas");
@@ -35,10 +37,13 @@ const SpriteArt = (() => {
     c.height = h;
     return c;
   }
-  const ready = Promise.all([faces, ...sheets].map((im) => im.decode())).then(() => {
+  const ready = Promise.all([faces, bonus, testi, ...sheets].map((im) => im.decode())).then(() => {
     for (let i = 0; i < E.roster.length; i++) {
       const c = canvas(384, 512);
-      c.getContext("2d").drawImage(faces, (i % 3) * 384, Math.floor(i / 3) * 512, 384, 512, 0, 0, 384, 512);
+      const extra = E.roster[i].bonus;
+      const x = extra ? i - 9 : i % 3,
+        y = extra ? 0 : Math.floor(i / 3);
+      c.getContext("2d").drawImage(extra ? bonus : faces, x * 384, y * 512, 384, 512, 0, 0, 384, 512);
       portraits.push(c);
       if (E.roster[i].remote) project(i);
     }
@@ -173,5 +178,16 @@ const SpriteArt = (() => {
       }));
     });
   }
-  return { ready, portrait, portraits, person, poses, selectFrame, bounds, verify, source: "arcade-cels" };
+  return {
+    ready,
+    testi,
+    portrait,
+    portraits,
+    person,
+    poses,
+    selectFrame,
+    bounds,
+    verify,
+    source: "arcade-cels",
+  };
 })();
