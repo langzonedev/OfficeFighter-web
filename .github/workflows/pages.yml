@@ -21,12 +21,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --check engine.js && node --check game.js && node test.js
+      - run: node --check engine.js && node --check game.js && node --check art.js && node test.js
       - run: npm install --no-save --no-package-lock playwright@1.56.1
       - run: npx playwright install --with-deps chromium
       - run: node browser-test.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-screenshots
+          path: screenshots/
       - uses: actions/configure-pages@v5
-      - run: mkdir -p site && cp index.html style.css engine.js game.js site/ && touch site/.nojekyll
+      - run: mkdir -p site && cp index.html style.css engine.js game.js art.js site/ && touch site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

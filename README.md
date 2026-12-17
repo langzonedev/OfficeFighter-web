@@ -1,9 +1,12 @@
 # Office Fighter
 
-**0.1 — standalone human-playtest candidate**
+**0.2 — standalone human-playtest candidate**
 
 [Play on GitHub Pages](https://langzonedev.github.io/OfficeFighter-web/) (requires Pages deployment to be active).
 
 90s-inspired office argument fighter. Pick one of six fictional colleagues and win a best-of-three composure battle. A/D or arrows move; J quick rebuttal; K counterpoint; L special; Space blocks. Touch controls included. Sound is opt-in. No personal data or backend.
 
 Run locally: serve this directory (e.g. `python -m http.server 8000`) or open index.html directly. No dependencies or build. See [gauntlet](QA.md). Public code contains only the game; private project planning lives in OfficeFighter. No main Arcade listing until separately approved.
+
+## 0.2 art pass
+Daniel and Angus renamed; six original cel-shaded fighters, individual outfits, illustrated versus previews, sunset office stage, contextual dialogue, touch attack buffering, stronger HUD and hit effects. Browser screenshots are generated in the Actions workflow. No main Arcade integration.
