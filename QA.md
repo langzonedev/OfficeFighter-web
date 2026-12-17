@@ -22,3 +22,5 @@ Six fighters, 30 ordered distinct pairings across four policies (120 matches). R
 
 ## 0.6 career
 Engine gauntlet covers 224 ordered free-play matches (eight fighters, four policies), plus campaign-specific completion, difficulty, win/loss/draw advance and persistence validation. Browser gate covers campaign navigation, first match, retry, saved progress recovery and existing free-play smoke tests. See workflow for actual deployment.
+
+0.6.1 improvement loop: save a completed victory immediately, including if the player leaves before the result overlay. Added deterministic browser-driven combat inputs for first win, second win/next stage and final boss completion; verify real save/reload and victory overlay. Browser virtual frame clock accelerates testing without modifying the game engine. See Actions for result.
