@@ -13,3 +13,6 @@ Roster follow-up: Greg, Jason and Adam names applied to existing gameplay archet
 
 ## 0.3 boss roster
 Expanded gauntlet to all 42 ordered distinct matchups across four input policies (168 matches); added boss topic, height, special and desktop/mobile selection assertions. See Actions for deployment evidence.
+
+## 0.4 character art
+Visual-only roster metadata and renderer refinement. Expanded automated roster checks for relative height/build and facial hair, plus browser portrait uniqueness and all-seven selection. Existing 168-match engine gauntlet remains required. See workflow for runtime verification.

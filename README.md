@@ -1,6 +1,6 @@
 # Office Fighter
 
-**0.3 — standalone human-playtest candidate**
+**0.4 — standalone human-playtest candidate**
 
 [Play on GitHub Pages](https://langzonedev.github.io/OfficeFighter-web/) (requires Pages deployment to be active).
 
@@ -15,3 +15,6 @@ Roster: Daniel, Angus, Greg, Jason, Adam, Christien and Priya (additional fictio
 
 ## 0.3 boss roster
 Christien joins as a shorter, selectable team boss in formal officewear, with the Executive Override special and a meeting-priorities argument. Fictional appearance and dialogue; no real likeness used. Existing combat rules preserved.
+
+## 0.4 character art refinement
+Refined the six team-inspired fighters with age-appropriate facial details, separate hair and beard treatments, heavy/athletic/lean/slim silhouettes and relative height. Adam and Greg have different ginger hairstyles and builds; Greg and Jason have distinct beard shapes. Exact personal ages are not displayed. Visual interpretation only; no real photos. Combat mechanics are unchanged.
