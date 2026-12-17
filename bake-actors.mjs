@@ -1,7 +1,0 @@
-import { chromium } from "playwright";
-import { spawn } from "node:child_process";
-import { mkdir, writeFile } from "node:fs/promises";
-const server=spawn("python3",["-m","http.server","8092"],{stdio:"ignore"});let browser;
-try{await new Promise(r=>setTimeout(r,1000));browser=await chromium.launch({headless:true,args:["--enable-unsafe-swiftshader","--use-angle=swiftshader"]});const page=await browser.newPage({viewport:{width:384,height:384}});page.on("pageerror",e=>console.error("Actor render:",e.message));await page.goto("http://127.0.0.1:8092/actor-bake.html");await page.waitForFunction(()=>window.actorRenderReady===true,{},{timeout:30000});await mkdir("actors",{recursive:true});for(let i=0;i<8;i++){const data=await page.evaluate(i=>window.renderActor(i),i);for(let key of ["atlas","portrait"]){if(!data[key].startsWith("data:image/webp")||data[key].length<7000)throw Error("Invalid actor "+i+" "+key);await writeFile("actors/"+i+"-"+key+".webp",Buffer.from(data[key].split(",")[1],"base64"));}console.log("Baked fighter",i,data.atlas.length,data.portrait.length);}
- const audit=await page.evaluate(async()=>{const c=document.createElement("canvas");c.width=640;c.height=320;const g=c.getContext("2d");g.fillStyle="#273044";g.fillRect(0,0,640,320);for(let i=0;i<8;i++){let img=new Image();img.src="actors/"+i+"-portrait.webp";await img.decode();g.drawImage(img,(i%4)*160,Math.floor(i/4)*160,160,160);}return c.toDataURL("image/jpeg",.72).split(",")[1]});console.log("AUDIT_actors "+audit);
-}finally{if(browser)await browser.close();server.kill();}

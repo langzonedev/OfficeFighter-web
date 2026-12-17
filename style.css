@@ -29,3 +29,26 @@
 /* 0.8.1: fit the actual selection screen without scrolling on desktop and landscape. */
 @media (min-width:651px) and (min-height:521px){#select{padding-top:5px}.arcadeLogo h1{font-size:clamp(52px,8.2vh,82px)}.arcadeLogo .clash{font-size:clamp(12px,1.9vh,17px)}#select .tagline{margin:3px 0}.modeSwitch{margin:6px 0}.selectBanner{font-size:16px;margin:6px auto;padding:4px}.roster{max-width:720px;gap:6px}.card canvas{height:clamp(90px,calc((100dvh - 380px)/2),142px);object-fit:cover;object-position:center 22%}.card strong{font-size:clamp(14px,2.25vh,20px);padding-top:1px}.card small{font-size:9px;padding:1px 2px}.card{padding-bottom:4px}.versus{max-width:720px;grid-template-columns:85px minmax(0,1fr) 34px minmax(0,1fr) 85px;gap:8px;margin:7px auto;padding:4px 8px}.versus canvas{height:64px}.versus strong{font-size:15px}.versus small{font-size:8px}.versus select{font-size:12px}.help{margin:5px 0}.primary{padding:9px 18px}footer{margin-top:5px}}
 @media(orientation:landscape) and (max-height:520px){.roster{grid-template-columns:repeat(8,minmax(0,1fr))}.card canvas{height:72px;object-position:center 22%}.card small{font-size:7px}.versus{margin:3px auto}.modeSwitch{margin:2px 0}.help{margin:2px 0}}
+
+/* 0.9: artwork is native resolution and the fight takes priority on phones. */
+.card canvas{object-position:center 32%}.careerMatch canvas{image-rendering:auto}.arena #screen{display:block}
+@media(max-width:699px) and (orientation:portrait){
+ main:has(#fight:not([hidden])){padding:4px 6px;min-height:100dvh;display:flex;flex-direction:column;justify-content:center}
+ main:has(#fight:not([hidden])) header,main:has(#fight:not([hidden])) footer{display:none}
+ #fight .fighthead{display:grid;grid-template-columns:70px 1fr 64px;align-items:center;margin:0 0 5px;gap:4px;height:auto;min-height:42px}
+ #fight .fighthead button{font-size:10px;padding:7px 5px;min-height:38px}
+ #fight .fighthead span{font-size:10px;line-height:1.2;letter-spacing:.045em}
+ #fight .arena{width:100%;max-width:none;max-height:none;aspect-ratio:1.66;overflow:hidden}
+ #fight .arena #screen{width:100%;height:100%;object-fit:fill}
+ #fight .controls{margin:8px 0 0;display:grid;grid-template-columns:1fr;gap:6px}
+ #fight .controls>div{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+ #fight .controls>div:last-child{grid-template-columns:repeat(3,1fr)}
+ #fight .controls button{min-height:48px;font-size:12px;padding:5px 2px}
+ #fight .controls button small{font-size:9px}
+ #fight .hint{font-size:10px;line-height:1.3;padding:3px 5px;margin:5px 0}
+ #fight .side strong{font-size:13px}#fight .hp{height:12px}#fight .center strong{font-size:30px}#fight .center small{font-size:8px}
+ #fight #hud{left:3%;right:3%;gap:8px}
+ #select .careerMatch{grid-template-columns:1fr 1fr;gap:8px}
+ #select .careerMatch canvas{height:auto;aspect-ratio:1.22;object-fit:cover;object-position:center 30%}
+ #select .careerTitle{padding:8px}#select .careerTitle strong{font-size:17px}
+}

@@ -38,3 +38,6 @@ Further refinement: correct mesh surface normals, joint blending and lighting; r
 User-approved existing art reused, no additional image-generation mockups. Removed 3D character runtime/bake from Pages; tested portrait loading, six existing controls, all eight selections, role and grooming metadata, campaign completion and rendering in Chromium. Latest run records the actual outcome. Actual likeness and art quality remain subject to human review.
 
 0.8.1: visual screenshot review after 0.8 deployment identified the desktop selector scrolling; tightened desktop layout and added viewport acceptance check. Refined short hair and layered ink shading. No combat changes.
+
+## 0.9 cohesive art gate
+Removed the composited portrait-head runtime and generated asset dependencies. The new renderer uses one drawing for each character and builds all pose frames and portraits. Browser validates frame bounds and distinct frames, screenshots actual desktop and both phone orientations, and retains engine/campaign tests. See latest workflow evidence. Subjective art approval remains human-owned.
