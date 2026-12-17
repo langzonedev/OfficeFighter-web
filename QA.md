@@ -30,3 +30,6 @@ Portfolio inventory reviewed (87 repository names); relevant arcade README and P
 
 ## 0.7.2 visual review iteration
 0.7 browser screenshots revealed crowding, speech covering faces and wasted landscape screen width. Addressed with wider separation, screen-space quote ribbons, responsive cropped viewport and a physically shaded articulated character sprite-baking pipeline. Browser gate now requires all seven stage plates, eight sprite atlases and eight portraits to load. Actual appearance remains a human review item. See Actions screenshots.
+
+## 0.7.3
+Further refinement: correct mesh surface normals, joint blending and lighting; responsive floor anchor and quote positioning; unique campaign tactics, grades, persisted best records and cleared-chapter replay. New tests cover scoring and replay in addition to prior gates.

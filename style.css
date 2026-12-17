@@ -18,3 +18,5 @@
 
 /* Full-width landscape arena: no wasted side gutters. Canvas crops the environment, not the fighters. */
 @media(orientation:landscape) and (max-height:520px){main{max-width:none;padding:4px 7px}.fighthead{height:24px;margin:1px 0 3px}.arena{height:calc(100dvh - 76px);width:100%;aspect-ratio:auto;max-width:none;max-height:none}.arena #screen{width:100%;height:100%;object-fit:fill}.controls{max-width:none;width:100%;margin:4px 0 0}.controls div{flex:0 1 auto}.controls button{min-width:44px;padding:4px 13px}.center small{font-size:8px}.side strong{font-size:15px}.hp{height:12px}.meter{height:5px}.guard{height:2px}#hud{top:3%;left:3%;right:3%}}
+
+.careerStep{font:inherit;cursor:pointer}.careerStep:disabled{cursor:default}.careerStep.cleared:hover,.careerStep.current:hover{filter:brightness(1.17)}#resultGrade{color:#f1d59b;font-weight:950;letter-spacing:.12em;font-size:clamp(12px,2vw,20px);border-top:1px solid #a58d61;border-bottom:1px solid #a58d61;padding:6px 12px;margin-bottom:2px} @media(orientation:landscape) and (max-height:520px){#resultGrade{padding:3px 7px;font-size:12px}}

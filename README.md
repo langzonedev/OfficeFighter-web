@@ -1,6 +1,6 @@
 # Office Fighter
 
-**0.7.2 — standalone human-playtest candidate**
+**0.7.3 — standalone human-playtest candidate**
 
 [Play on GitHub Pages](https://langzonedev.github.io/OfficeFighter-web/) (requires Pages deployment to be active).
 
@@ -30,3 +30,6 @@ Seven original 3D office sets, baked into WebP plates at build time. Original ar
 
 ### Rendered fighters
 Original parametric, rigged character meshes rendered to eight transparent WebP sprite atlases and close-up portraits. 34 animation frames per character cover idle, walk, quick, heavy, special, guard, dash, stun and victory. Run `node bake-actors.mjs` after installing the build dependencies. Canvas playback is dependency-free; vector fallbacks remain available without baked assets. Wide landscape arena, non-overlapping fighter spacing and separated speech captions.
+
+### Replay and presentation refinements
+Seven distinct campaign tactical profiles. Match grades and best scores save locally; cleared ladder steps can be replayed without losing progress. Rebalanced screen-space quote positioning for full-width landscape. Corrected outward-facing mesh winding, added joint blending and tuned lighting for smooth shaded fighters.

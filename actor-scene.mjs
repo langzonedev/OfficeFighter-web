@@ -4,7 +4,7 @@ import * as T from "./node_modules/three/build/three.module.js";
 const W=256,H=384,COLS=6,ROWS=6;
 const frames={idle:[0,4],walk:[4,6],quick:[10,4],heavy:[14,5],special:[19,6],guard:[25,2],dash:[27,2],stun:[29,2],victory:[31,3]};
 const renderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true,powerPreference:"high-performance"});
-renderer.setPixelRatio(1);renderer.setSize(W,H,false);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;renderer.setClearColor(0x000000,0);document.body.append(renderer.domElement);
+renderer.setPixelRatio(1);renderer.setSize(W,H,false);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.setClearColor(0x000000,0);document.body.append(renderer.domElement);
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const sphereGeo=new T.SphereGeometry(1,24,18),up=V(0,1,0);
 const palette=[
@@ -30,7 +30,7 @@ function facePoly(group,m,pts){let positions=[];for(let i=1;i<pts.length-1;i++)p
 function loft(rings,segments=40,sides=1){ // [y, width radius, depth radius, center z, center x]
  const pos=[],uv=[],idx=[];let smooth=[];for(let k=0;k<rings.length-1;k++){const a=rings[k],b=rings[k+1];for(let n=0;n<3;n++){let t=n/3;smooth.push(a.map((v,i)=>v+(b[i]-v)*t));}}smooth.push(rings.at(-1));
  for(let j=0;j<smooth.length;j++){let [y,rx,rz,cz=0,cx=0]=smooth[j];for(let i=0;i<=segments;i++){let theta=i/segments*Math.PI*2;pos.push(cx+Math.sin(theta)*rx,y,cz+Math.cos(theta)*rz);uv.push(i/segments,j/(smooth.length-1));}}
- for(let j=0;j<smooth.length-1;j++)for(let i=0;i<segments;i++){let a=j*(segments+1)+i,b=a+segments+1;idx.push(a,b,a+1,b,b+1,a+1)}
+ for(let j=0;j<smooth.length-1;j++)for(let i=0;i<segments;i++){let a=j*(segments+1)+i,b=a+segments+1;idx.push(a,a+1,b,b,a+1,b+1)}
  let g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(pos,3));g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g;}
 function segment(group,m,rings){return add(group,loft(rings.map(q=>[q[0],q[1],q[2],0,0]),24),m)}
 function placeSeg(o,a,b){let d=b.clone().sub(a);o.position.copy(a);o.quaternion.setFromUnitVectors(up,d.clone().normalize());o.scale.y=d.length();}
@@ -47,9 +47,9 @@ function headMesh(r,group,skin,skinDark,skinLight,hair,hairLight,detail){let hea
  for(let k of [-1,1]){
    let xx=k*.052*broad,zz=.098;
    ball(head,skinDark,xx,.149,zz,.039,.019,.013);
-   ball(head,sclera,xx,.148,zz+.008,.031,.013,.012);
-   ball(head,iris,xx+.007,.148,zz+.019,.012,.011,.006);
-   ball(head,pupil,xx+.008,.148,zz+.024,.006,.008,.003);
+   ball(head,sclera,xx,.148,zz+.008,.028,.0105,.011);
+   ball(head,iris,xx+.007,.148,zz+.019,.010,.009,.005);
+   ball(head,pupil,xx+.008,.148,zz+.023,.005,.006,.003);
    ball(head,white,xx+.005,.151,zz+.027,.003,.003,.001);
    tube(head,skinDark,[[xx-.031,.148,zz+.005],[xx-.016,.160,zz+.017],[xx+.011,.160,zz+.019],[xx+.030,.150,zz+.006]],.0036);
    tube(head,skin,[[xx-.031,.146,zz+.006],[xx-.008,.136,zz+.016],[xx+.017,.138,zz+.015],[xx+.030,.147,zz+.006]],.0036);
@@ -119,7 +119,7 @@ function actor(r,index){let cfg=palette[index],root=new T.Group(),rig=new T.Grou
    let fore=segment(rig,long?shirt:skin,[[0,armR*.81,armR*.84],[.22,armR*.95,armR*.92],[.70,armR*.65,armR*.66],[1,armR*.51,armR*.55]]);
    let sleeve=segment(rig,shirtLite,[[0,armR*.83,armR*.85],[1,armR*.85,armR*.86]]);
    let hand=new T.Group();rig.add(hand);ball(hand,skin,0,.037,0,.046*width,.053,.027);ball(hand,skin,side*.038,.017,.009,.016,.034,.020);for(let j=0;j<4;j++)ball(hand,skin,(j-1.5)*.020*width,.072+(j===1?.005:0),.007,.013,.037-(Math.abs(j-1.5)*.005),.015);
-   limbs.push({side,thigh,shin,foot,upper,fore,sleeve,hand,long,armR});}
+   let kneeJoint=ball(rig,pants,0,0,0,.067*width,.070*width,.067*width),shoulderJoint=ball(rig,shirt,0,0,0,armR*.99,armR*1.13,armR*.99),elbowJoint=ball(rig,long?shirt:skin,0,0,0,armR*.79,armR*.79,armR*.79);limbs.push({side,thigh,shin,foot,upper,fore,sleeve,hand,long,armR,kneeJoint,shoulderJoint,elbowJoint});}
  return {root,rig,torso,hd,limbs,shoulder,waist,hip,width,depth};}
 function pose(a,kind,t){let {rig,torso,hd,limbs,shoulder,hip,width}=a;let theta=t*Math.PI*2,walking=kind==="walk",attack=["quick","heavy","special"].includes(kind),guard=kind==="guard",dash=kind==="dash",stun=kind==="stun",victory=kind==="victory";
  let wind=attack?Math.sin(Math.PI*Math.min(1,t)):0,peak=attack?Math.sin(Math.PI*Math.min(1,t*1.15)):0;
@@ -129,7 +129,7 @@ function pose(a,kind,t){let {rig,torso,hd,limbs,shoulder,hip,width}=a;let theta=
  let y=.93+bob,z=lean*.35;rig.rotation.y=.87+(kind==="special"?.13*peak:kind==="heavy"?-.10*peak:0);rig.rotation.x=0;
  torso.position.set(0,y,z);torso.rotation.x=lean;torso.rotation.z=stun?-.07:attack?.025*peak:0;hd.head.rotation.y=kind==="special"?-.10*peak:0;hd.head.rotation.x=guard?.08:stun?-.13:attack?-.05*peak:0;hd.mouth.scale.y=attack?Math.max(.004,.015*peak):.003;hd.teeth.visible=attack&&peak>.45;hd.teeth.scale.y=attack?.004:.002;
  for(let L of limbs){let k=L.side,phase=theta+(k<0?Math.PI:0),stride=walking?Math.sin(phase)*.235:0,lift=walking?Math.max(0,Math.cos(phase))*.105:0;let zfoot=k===1?.105:-.120;if(walking)zfoot=stride;if(dash)zfoot=k===1?.30:-.33;if(guard)zfoot=k===1?.13:-.18;if(attack)zfoot+=(k===1?.12:-.03)*peak;let hipP=V(k*hip*.62,y+.005,z),foot=V(k*(hip*.70+(guard?.035:0)),.075+lift,zfoot),knee=V(k*hip*.71,(hipP.y+foot.y)*.51, (hipP.z+foot.z)*.54+.10+(guard?.06:0)+(dash?.04:0));
-   placeSeg(L.thigh,hipP,knee);placeSeg(L.shin,knee,foot);L.foot.position.copy(foot);L.foot.position.y=.009+lift;L.foot.rotation.x=walking?Math.sin(phase)*.14:dash?k*.08:0;L.foot.rotation.y=k*.05;
+   placeSeg(L.thigh,hipP,knee);placeSeg(L.shin,knee,foot);L.kneeJoint.position.copy(knee);L.foot.position.copy(foot);L.foot.position.y=.009+lift;L.foot.rotation.x=walking?Math.sin(phase)*.14:dash?k*.08:0;L.foot.rotation.y=k*.05;
    let shoulderP=V(k*shoulder,y+.49,z-.005),elbow=V(k*(shoulder+.045),y+.245,z+.035),hand=V(k*(shoulder-.045),y+.35,z+.22);
    if(walking){elbow.z+=Math.sin(phase)*.12;hand.z+=Math.sin(phase)*.17;hand.y-=.045;}
    if(guard){elbow.set(k*(shoulder+.005),y+.29,z+.12);hand.set(k*.095,y+.52,z+.28);}
@@ -137,10 +137,10 @@ function pose(a,kind,t){let {rig,torso,hd,limbs,shoulder,hip,width}=a;let theta=
    if(stun){elbow.set(k*(shoulder+.10),y+.32,z-.04);hand.set(k*(shoulder+.10),y+.38,z+.03);}
    if(attack){if(k===1){let reach=kind==="quick"?.35:kind==="heavy"?.39:.43;elbow.set(k*(shoulder+.04+peak*.07),y+.34+peak*(kind==="special"?.08:.025),z+.04+peak*.20);hand.set(k*(shoulder-.03+peak*.10),y+.39+peak*(kind==="special"?.12:.02),z+.19+reach*peak);}else{elbow.set(k*(shoulder+.05+peak*.03),y+.30,z+.05);hand.set(k*(shoulder-.01+peak*.03),y+.37+(kind==="special"?.16*peak:0),z+.20+peak*.14);}}
    if(victory){elbow.set(k*(shoulder+.11),y+.40,z+.04);hand.set(k*(shoulder+.09),y+.65+.05*Math.sin(theta),z+.07);}
-   placeSeg(L.upper,shoulderP,elbow);placeSeg(L.fore,elbow,hand);let cuffStart=elbow.clone().lerp(hand,.78),cuffEnd=elbow.clone().lerp(hand,.91);if(!L.long){cuffStart=shoulderP.clone().lerp(elbow,.71);cuffEnd=shoulderP.clone().lerp(elbow,.84);}placeSeg(L.sleeve,cuffStart,cuffEnd);
+   placeSeg(L.upper,shoulderP,elbow);placeSeg(L.fore,elbow,hand);L.shoulderJoint.position.copy(shoulderP);L.elbowJoint.position.copy(elbow);let cuffStart=elbow.clone().lerp(hand,.78),cuffEnd=elbow.clone().lerp(hand,.91);if(!L.long){cuffStart=shoulderP.clone().lerp(elbow,.71);cuffEnd=shoulderP.clone().lerp(elbow,.84);}placeSeg(L.sleeve,cuffStart,cuffEnd);
    L.hand.position.copy(hand);let d=hand.clone().sub(elbow).normalize();L.hand.quaternion.setFromUnitVectors(up,d);L.hand.rotateY(k*.25);
  }}
-const scene=new T.Scene();scene.add(new T.HemisphereLight(0xe4efff,0x6f5044,2.1));let key=new T.DirectionalLight(0xffe3c4,3.2);key.position.set(-3,5,5);scene.add(key);let fill=new T.DirectionalLight(0xa2c8ff,1.35);fill.position.set(4,2,3);scene.add(fill);let rim=new T.DirectionalLight(0xffc48c,2.6);rim.position.set(-2,3,-5);scene.add(rim);
+const scene=new T.Scene();scene.add(new T.HemisphereLight(0xe4efff,0x6f5044,1.45));let key=new T.DirectionalLight(0xffe3c4,3.5);key.position.set(-3,5,5);scene.add(key);let fill=new T.DirectionalLight(0xa2c8ff,1.05);fill.position.set(4,2,3);scene.add(fill);let rim=new T.DirectionalLight(0xffc48c,2.25);rim.position.set(-2,3,-5);scene.add(rim);
 const cam=new T.OrthographicCamera(-.80,.80,1.20,-1.20,.1,30);cam.position.set(0,1.10,6);cam.lookAt(0,1.10,0);
 function dispose(root){root.traverse(o=>{if(o.isMesh&&o.geometry!==sphereGeo)o.geometry.dispose();if(o.isMesh&&o.material){if(o.material.map)o.material.map.dispose();o.material.dispose();}})}
 function renderActor(index){let r=E.roster[index],a=actor(r,index);scene.add(a.root);renderer.setSize(W,H,false);cam.left=-.80;cam.right=.80;cam.top=1.20;cam.bottom=-1.20;cam.position.set(0,1.10,6);cam.lookAt(0,1.10,0);cam.updateProjectionMatrix();let atlas=document.createElement("canvas");atlas.width=W*COLS;atlas.height=H*ROWS;let ctx=atlas.getContext("2d");for(const [kind,[first,n]] of Object.entries(frames)){for(let j=0;j<n;j++){let t=(kind==="idle"||kind==="walk"||kind==="victory")?j/n:kind==="guard"||kind==="stun"||kind==="dash"?j/(n-1):j/(n-1);pose(a,kind,t);renderer.render(scene,cam);let k=first+j;ctx.drawImage(renderer.domElement,k%COLS*W,Math.floor(k/COLS)*H);}}
