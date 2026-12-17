@@ -1,7 +1,7 @@
 /* Original illustrated fighters and late-shift office arena. No third-party assets. */
 const Art=(()=>{
 const ink="#161522",styles=[
-["#f6be62","#e5e0c8","#8b9aa2","#35424c","shirt"],["#a1e6ac","#72917c","#354c47","#404149","flannel"],["#f391a7","#b94a6a","#602c4c","#372941","blazer"],["#ff794c","#dd523d","#782b32","#324959","polo"],["#c5a5ff","#b4a2d4","#66547d","#413952","knit"],["#74d8ff","#486b96","#253a56","#555454","suit"]];
+["#f6be62","#e5e0c8","#8b9aa2","#35424c","shirt"],["#a1e6ac","#72917c","#354c47","#404149","flannel"],["#f391a7","#b94a6a","#602c4c","#372941","blazer"],["#ff794c","#dd523d","#782b32","#324959","polo"],["#c5a5ff","#b4a2d4","#66547d","#413952","knit"],["#74d8ff","#486b96","#253a56","#555454","suit"],["#edc16e","#4f5551","#292f32","#343239","suit"]];
 function shape(c,d,fill,stroke=ink,w=2.1){let p=new Path2D(d);if(fill){c.fillStyle=fill;c.fill(p)}if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.lineJoin="round";c.lineCap="round";c.stroke(p)}}
 function ln(c,d,stroke,w=2){shape(c,d,null,stroke,w)}
 function el(c,x,y,rx,ry,fill,stroke=null){c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=fill;c.fill();if(stroke){c.lineWidth=2;c.strokeStyle=stroke;c.stroke()}}
@@ -10,8 +10,8 @@ function rect(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
 function limb(c,pts,base,shadow,width){let d="M "+pts.map(p=>p.join(" ")).join(" L ");ln(c,d,ink,width+5);ln(c,d,shadow,width);ln(c,d,base,width*.65)}
 function hand(c,x,y,angle,skin,shadow,open){c.save();c.translate(x,y);c.rotate(angle);shape(c,open?"M -8 -8 L 1 -11 L 6 -20 Q 10 -22 11 -17 L 9 -8 L 17 -19 Q 22 -20 20 -14 L 14 -5 L 24 -13 Q 28 -11 24 -7 L 18 -1 L 25 -5 Q 29 -3 24 2 L 12 11 Q 3 13 -7 7 Z":"M -8 -7 Q 0 -13 8 -10 L 14 -5 Q 18 -1 12 6 L 6 10 L -7 7 Z",skin);ln(c,open?"M 1 -3 Q 8 0 8 6":"M 3 -7 L 11 -4 M 3 -2 L 13 0",shadow,1.4);c.restore()}
 function person(c,r,x,y,scale,face,f,t,portrait=false){
- let i=E.roster.indexOf(r),[accent,cloth,sh,pants,fit]=styles[i],b=r.body,skin=r.skin,ss=["#a96650","#9f6351","#774434","#55342c","#ba7864","#8d5543"][i],h=r.hair,a=f?.action,m=a?E.moves[a.move]:null,gesture=a?Math.sin(Math.min(1,a.t/m.wind)*Math.PI/2)*(a.hit?Math.max(0,1-(a.t-m.wind)/m.recover):1):0,block=f?.block,walk=f?.walk?Math.sin(t*12)*15:0,bob=portrait?0:Math.sin(t*4)*1.8; 
- c.save();c.translate(x,y);c.scale(scale*face,scale);if(!portrait)el(c,0,2,48*b,8,"#10121b70");c.translate(f?.stun?-9:gesture*9,bob);c.rotate(f?.stun?-.055:gesture*.035);
+ let i=E.roster.indexOf(r),[accent,cloth,sh,pants,fit]=styles[i],b=r.body,skin=r.skin,ss=["#a96650","#9f6351","#774434","#55342c","#ba7864","#8d5543","#99654c"][i],h=r.hair,a=f?.action,m=a?E.moves[a.move]:null,gesture=a?Math.sin(Math.min(1,a.t/m.wind)*Math.PI/2)*(a.hit?Math.max(0,1-(a.t-m.wind)/m.recover):1):0,block=f?.block,walk=f?.walk?Math.sin(t*12)*15:0,bob=portrait?0:Math.sin(t*4)*1.8; 
+ c.save();c.translate(x,y);c.scale(scale*face,scale*(portrait?1:(r.height||1)));if(!portrait)el(c,0,2,48*b,8,"#10121b70");c.translate(f?.stun?-9:gesture*9,bob);c.rotate(f?.stun?-.055:gesture*.035);
  if(!portrait){for(let side of [-1,1]){let k=side*walk,hip=side*17*b,foot=side*22*b+k;shape(c,"M "+(hip-15)+" -109 L "+(hip+16)+" -108 L "+(foot+14)+" -54 L "+(foot+10)+" -10 L "+(foot-12)+" -9 L "+(foot-16)+" -54 Z",pants);shape(c,"M "+hip+" -104 L "+(foot+9)+" -55 L "+(foot+8)+" -14 L "+(foot-1)+" -14 L "+(foot-3)+" -53 Z","#20253677",null);ln(c,"M "+(hip-8)+" -91 L "+(foot-9)+" -54 L "+(foot-5)+" -37","#b9c7cd35",2);shape(c,"M "+(foot-12)+" -13 L "+(foot+10)+" -13 L "+(foot+23)+" -4 Q "+(foot+27)+" 1 "+(foot+18)+" 2 L "+(foot-16)+" 2 Z",i===3?"#e5ded1":"#292630");ln(c,"M "+(foot-13)+" 0 L "+(foot+21)+" 0",i===3?"#8c9b9b":"#757078",2)}}
  // Back arm, broad torso, individually cut garments.
  let back=[[-35*b,-181],[-49*b,-148+(block?-13:0)],[-24*b+(block?20:0),-157-(block?27:0)]];
