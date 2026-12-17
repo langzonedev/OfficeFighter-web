@@ -31,13 +31,17 @@ function oval(c,x,y,rx,ry,col){c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);
 function grad(c,x,y,X,Y,a,b){let v=c.createLinearGradient(x,y,X,Y);v.addColorStop(0,a);v.addColorStop(1,b);return v}
 function canvas(w,h){let a=document.createElement("canvas");a.width=w;a.height=h;return a}
 function paintFade(c){
- // The approved Christien portrait had a tall swept hairstyle. Replace the upper silhouette
- // with a shorter textured crop and faded side, preserving his painted features.
- path(c,"M 0 0 H 104 V 16 L 80 23 L 73 16 L 64 12 L 47 12 L 33 18 L 25 28 L 19 43 L 13 55 L 0 60 Z","#172d6b",null);
- path(c,"M 17 39 Q 17 27 27 18 Q 43 6 62 10 Q 75 12 80 23 L 76 29 Q 66 22 56 23 Q 42 23 33 32 L 27 44 L 22 49 Z","#302321","#261b2b",.8);
- path(c,"M 18 39 Q 22 27 34 20 L 37 25 L 28 36 L 24 46 L 21 48 Z","#8b7565",null);
- for(let j=0;j<13;j++){let x=30+j*3.3;line(c,[[x,19-Math.sin(j*.24)*5],[x+3,16-Math.sin(j*.24)*4],[x+6,21]],j%2?"#9c7954":"#5c493c",.8)}
- for(let j=0;j<8;j++)line(c,[[20+j*.65,40-j*1.6],[23+j*.75,40-j*1.6]],"#c1a080",.6);
+ // Rework just the original tall swept hair, retaining the painted face.
+ let original=canvas(W,H);original.getContext("2d").drawImage(c.canvas,0,0);
+ let bg=c.createLinearGradient(0,0,104,65);bg.addColorStop(0,"#17265c");bg.addColorStop(1,"#203b83");
+ path(c,"M 0 0 H 104 V 15 L 83 24 L 75 19 L 65 15 L 49 14 L 34 19 L 26 28 L 21 43 L 18 54 L 0 57 Z",bg,null);
+ // Compact textured crop with soft sides, no tall pompadour or cap-shaped edge.
+ let clip=new Path2D("M 17 38 Q 18 25 29 17 Q 44 8 57 11 Q 70 11 78 20 L 79 26 Q 71 21 61 23 Q 45 20 34 29 L 27 39 L 24 47 L 20 49 Z");
+ c.save();c.clip(clip);c.fillStyle="#302725";c.fillRect(10,5,75,49);c.drawImage(original,18,0,62,30,19,9,59,29);c.fillStyle="#33282b44";c.fillRect(15,8,70,36);c.restore();
+ path(c,"M 17 39 Q 19 29 31 22 L 34 27 Q 28 34 24 43 L 22 48 L 19 47 Z","#7d675a",null);
+ let side=grad(c,19,44,31,22,"#ad8a6d","#453536");path(c,"M 18 39 Q 21 28 31 23 L 33 27 L 26 40 L 22 48 L 19 46 Z",side,null);
+ for(let j=0;j<8;j++){let x=31+j*5;line(c,[[x,17-Math.sin(j*.52)*3],[x+3,15-Math.sin(j*.52)*3],[x+6,18]],j%2?"#d1a27377":"#694f3e99",.7)}
+ for(let j=0;j<8;j++){let yy=40-j*1.7,xx=20+j*.8;line(c,[[xx,yy],[xx+2,yy-.8]],"#d1b09377",.5);}
 }
 function extract(){
  if(!sheets.every(ok)||portraits.length)return;
@@ -55,7 +59,9 @@ function portrait(c,r,w,h,face=1){extract();let i=E.roster.indexOf(r);if(!portra
 function limb(c,a,b,w1,w2,base,shade,highlight,trim=false){
  let dx=b[0]-a[0],dy=b[1]-a[1],len=Math.max(.01,Math.hypot(dx,dy)),nx=-dy/len,ny=dx/len;
  let q=[ [a[0]+nx*w1,a[1]+ny*w1],[b[0]+nx*w2,b[1]+ny*w2],[b[0]-nx*w2,b[1]-ny*w2],[a[0]-nx*w1,a[1]-ny*w1] ];
- poly(c,q,base,ink,2.3);poly(c,[q[0],q[1],[b[0]+nx*w2*.28,b[1]+ny*w2*.28],[a[0]+nx*w1*.18,a[1]+ny*w1*.18]],shade,null);
+ poly(c,q,base,ink,2.1);poly(c,[q[0],q[1],[b[0]+nx*w2*.28,b[1]+ny*w2*.28],[a[0]+nx*w1*.18,a[1]+ny*w1*.18]],shade,null);
+ let h0=[a[0]+dx*.12-nx*w1*.70,a[1]+dy*.12-ny*w1*.70],h1=[a[0]+dx*.67-nx*w2*.61,a[1]+dy*.67-ny*w2*.61];line(c,[h0,[a[0]+dx*.37-nx*w1*.53,a[1]+dy*.37-ny*w1*.53],h1],highlight+"",.85);
+ if(len>28){for(let j=0;j<3;j++){let k=.68+j*.075;line(c,[[a[0]+dx*k+nx*w2*.35,a[1]+dy*k+ny*w2*.35],[a[0]+dx*(k+.07)+nx*w2*.67,a[1]+dy*(k+.07)+ny*w2*.67]],ink+"40",.7)}}
  line(c,[[a[0]-nx*w1*.73,a[1]-ny*w1*.73],[a[0]+dx*.48-nx*w1*.63,a[1]+dy*.48-ny*w1*.63],[b[0]-nx*w2*.50,b[1]-ny*w2*.50]],highlight,1.3);
  if(trim)line(c,[q[1],q[2]],highlight,2.5);
 }
@@ -106,7 +112,7 @@ function person(c,r,x,y,scale,face,f,t){
  hand(c,...frontH,Math.atan2(frontH[1]-frontE[1],frontH[0]-frontE[0]),skin,"#a65d4d",block||stroke>.25);
  // Existing painted face is separated from the portrait by a hand-authored silhouette.
  // Position the neck under the beard/jaw and rotate with the fighter's reaction.
- let hw=heavy?81:slim?67:70,hh=hw*1.23;
+ let hw=heavy?84:slim?70:74,hh=hw*1.23;
  c.save();c.translate(2,y0+7);c.rotate(stun?-.12:move==="special"?-.10*stroke:stroke*.035);
  c.drawImage(heads[i],0,0,W,H,-hw*.52,-hh*.69,hw,hh);
  c.restore();

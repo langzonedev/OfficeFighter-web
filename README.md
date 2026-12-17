@@ -1,6 +1,6 @@
 # Office Fighter
 
-**0.8 — standalone human-playtest candidate**
+**0.8.1 — standalone human-playtest candidate**
 
 [Play on GitHub Pages](https://langzonedev.github.io/OfficeFighter-web/) (requires Pages deployment to be active).
 
@@ -36,3 +36,5 @@ Seven distinct campaign tactical profiles. Match grades and best scores save loc
 
 ## 0.8 illustrated arcade presentation
 Reuses cropped, approved painted concept portraits, with live labels and 1P/CPU selection states. Replaces 3D fighter assets with an original, articulated 2D ink-and-cel renderer using the painted faces. All four Technical Officers have the correct role; Christien is Discipline Manager with a shorter faded hairstyle, Adam has a shorter beard, Matt is heavy-set and bearded. No 3D fighter bake or actor assets are shipped. Seven existing environment plates, combat timing, career saves and ranks retained. Portrait crops are deliberately small retro-resolution assets; full-body poses are separately authored, not an image-generated animation set.
+
+0.8.1: tightened selection layout to fit common desktop and landscape viewports, ordered tiles to match the concept, refined Christien's haircut using the original painted texture, added fabric line detail and a restrained cel-style colour grade to the existing seven stage plates.
