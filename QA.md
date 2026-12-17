@@ -33,3 +33,6 @@ Portfolio inventory reviewed (87 repository names); relevant arcade README and P
 
 ## 0.7.3
 Further refinement: correct mesh surface normals, joint blending and lighting; responsive floor anchor and quote positioning; unique campaign tactics, grades, persisted best records and cleared-chapter replay. New tests cover scoring and replay in addition to prior gates.
+
+## 0.8 illustrated direction
+User-approved existing art reused, no additional image-generation mockups. Removed 3D character runtime/bake from Pages; tested portrait loading, six existing controls, all eight selections, role and grooming metadata, campaign completion and rendering in Chromium. Latest run records the actual outcome. Actual likeness and art quality remain subject to human review.
