@@ -4,11 +4,11 @@
 
 An original 2D arcade game about winning office arguments. Take Jordan from the first day of work to the final sign-off, or pick any two colleagues in **Free Play** for a match against the CPU.
 
-![Free Play fighter selection with all eight portraits](docs/roster.webp)
+![Free Play fighter selection with all nine portraits](docs/roster.webp)
 
 ## First match
 
-Pick **Free Play**, choose Daniel and face Angus to settle the definition of procrastination. Walk into range before you argue. Land a quick rebuttal, follow with a counterpoint and finish with your signature when the purple bar reaches its white mark.
+Pick **Free Play**, choose Daniel and face Angus to settle how much milk belongs in an iced latte. Walk into range before you argue. Land a quick rebuttal, follow with a counterpoint and finish with your signature when the purple bar reaches its white mark.
 
 | Action | Keyboard | Touch |
 | --- | --- | --- |
@@ -30,15 +30,23 @@ Play as **Jordan**, the intern with **Fresh Perspective**. Career progress and b
 
 | Chapter | Opponent | Signature | Office |
 | --- | --- | --- | --- |
-| 1 | Angus | Semantic Spiral | Open Plan |
+| 1 | Angus | Fourth Down | Wardogs Den |
 | 2 | Daniel | Dictionary Drop | Break Room |
-| 3 | Greg | Team Radio Rant | Race Lounge |
-| 4 | Adam | Ticket Rejected | ICT Lab |
-| 5 | Jason | Calendar Avalanche | Systems Meeting Room |
-| 6 | Matt | Design Review | Engineering Studio |
-| 7 | Christien | Executive Override | Executive Suite |
+| 3 | Greg | Dress Code | Boardroom |
+| 4 | Adam | Nut Cup Encore | Highway Café |
+| 5 | Matt (Drakey) | Remote Override | Remote Terminal |
+| 6 | Jason | Team Radio Rant | Race Lounge |
+| 7 | Matt (Hayensie) | Kernel Panic | Gold Coast Lab |
+| 8 | Christien | Executive Override | Executive Parking |
 
-The fighters and dialogue are stylised fictional interpretations. Version 1.1 brings painted portraits, 128 full-body animation cels and seven pixel-art offices to the game. Canvas renders the original AI-generated artwork from local sprite sheets. The pixel font is [Press Start 2P](art/OFL.txt). The game uses no photos, accounts, analytics or external runtime services.
+Drakey, the Senior Technical Officer, joins by remote connection. Hayensie, the Principal Engineer, diagnoses PCs from the Gold Coast. If you already beat Jason in version 1.1, you can replay chapter five to face Drakey. Your ranks stay with the opponents you earned them against.
+
+![Drakey sends a Remote Override from the server room](docs/remote.webp)
+
+In Free Play, pick Jordan against a colleague to visit their stage. Pick Jason on either side for the F1 lounge.
+
+The fighters and dialogue are stylised fictional interpretations. Version 1.2 has nine painted portraits, 144 full-body animation cels and eight stages.
+Canvas renders the original AI-generated artwork from local sprite sheets. The pixel font is [Press Start 2P](art/OFL.txt). The game ships without source photos, accounts, analytics or external runtime services.
 
 ## Run locally
 

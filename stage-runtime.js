@@ -1,27 +1,32 @@
 const OfficeStage = (() => {
+  // Sheet positions ordered by career chapter. The final plate is the menu skyline.
   const names = [
-    "Open Plan",
+    "Wardogs Den",
     "Break Room",
+    "Boardroom",
+    "Highway Café",
+    "Remote Terminal",
     "Race Lounge",
-    "ICT Lab",
-    "Systems Meeting Room",
-    "Engineering Studio",
-    "Executive Suite",
+    "Gold Coast Lab",
+    "Executive Parking",
   ];
+  const cells = [8, 1, 4, 9, 3, 2, 10, 11, 7];
   const plates = [];
   const ready = Promise.all(
-    [0, 1].map(async (page) => {
+    [0, 1, 2].map(async (page) => {
       const sheet = new Image();
       sheet.src = "art/stages-" + page + ".webp";
       await sheet.decode();
       const w = Math.floor(sheet.naturalWidth / 2),
         h = Math.floor(sheet.naturalHeight / 2);
       for (let i = 0; i < 4; i++) {
+        const index = cells.indexOf(page * 4 + i);
+        if (index < 0) continue;
         const plate = document.createElement("canvas");
         plate.width = w - 4;
         plate.height = h - 4;
         plate.getContext("2d").drawImage(sheet, -(i % 2) * w - 2, -Math.floor(i / 2) * h - 2);
-        plates[page * 4 + i] = plate;
+        plates[index] = plate;
       }
     }),
   );
@@ -29,16 +34,10 @@ const OfficeStage = (() => {
     return plates[id];
   }
   function idFor(s, chapter) {
-    return chapter !== null
-      ? chapter
-      : ({
-          PROCRASTINATION: 1,
-          "F1 TEAM LOYALTY": 2,
-          "RESTART OR REINSTALL": 3,
-          "MEETING ETIQUETTE": 4,
-          "ENGINEERING STANDARDS": 5,
-          "MEETING PRIORITIES": 6,
-        }[s.topic] ?? 0);
+    if (chapter != null) return chapter;
+    if (s.topic === "HOW MUCH MILK?") return 1;
+    const index = E.campaign.findIndex((c) => E.roster[c.opponent].topic === s.topic);
+    return index >= 0 ? index : 0;
   }
   function draw(c, s, chapter, h = 540) {
     const id = idFor(s, chapter);

@@ -35,11 +35,18 @@
     camZoom = 1,
     cutIn = null,
     slowFlash = 0;
-  const SAVE = "office-fighter-career-v1",
-    RECORDS = "office-fighter-records-v1";
+  const SAVE = "office-fighter-career-v2",
+    RECORDS = "office-fighter-records-v2";
   try {
-    careerIndex = E.validProgress(JSON.parse(localStorage.getItem(SAVE)));
-    const rec = JSON.parse(localStorage.getItem(RECORDS));
+    // Drakey joins before Jason. Keep later chapters unlocked and ranks on the original opponents.
+    const saved = localStorage.getItem(SAVE);
+    if (saved === null) {
+      const old = E.validProgress(JSON.parse(localStorage.getItem("office-fighter-career-v1")));
+      careerIndex = old > 7 ? 0 : old > 4 ? old + 1 : old;
+    } else careerIndex = E.validProgress(JSON.parse(saved));
+    const records = localStorage.getItem(RECORDS);
+    const rec = JSON.parse(records ?? localStorage.getItem("office-fighter-records-v1"));
+    if (records === null && Array.isArray(rec)) rec.splice(4, 0, null);
     if (Array.isArray(rec))
       careerRecords = careerRecords.map((_, i) =>
         rec[i] && Number.isFinite(rec[i].score) && ["S", "A", "B"].includes(rec[i].grade)
@@ -183,6 +190,160 @@
     g.fillRect(f.x - w, yy - w, w * 2, w * 2);
     g.restore();
   }
+  function signatureProp(stamp, hue) {
+    const ink = "#171431",
+      white = "#fff9de";
+    if (stamp === "4TH") {
+      g.rotate(-0.28);
+      poly(
+        g,
+        [
+          [-36, 0],
+          [-22, -13],
+          [-8, -18],
+          [8, -18],
+          [22, -13],
+          [36, 0],
+          [22, 13],
+          [8, 18],
+          [-8, 18],
+          [-22, 13],
+        ],
+        "#9f351e",
+        ink,
+      );
+      poly(
+        g,
+        [
+          [-33, -1],
+          [-21, -12],
+          [-8, -16],
+          [8, -16],
+          [21, -12],
+          [33, -1],
+          [12, -5],
+          [-12, -5],
+        ],
+        "#e67936",
+      );
+      for (const x of [-21, 21])
+        line(
+          g,
+          [
+            [x, -11],
+            [x, 11],
+          ],
+          white,
+          5,
+        );
+      line(
+        g,
+        [
+          [-11, -4],
+          [11, -4],
+        ],
+        white,
+        3,
+      );
+      for (let x = -9; x <= 9; x += 6)
+        line(
+          g,
+          [
+            [x, -8],
+            [x, 0],
+          ],
+          white,
+          2,
+        );
+      return;
+    }
+    if (stamp === "CUP") {
+      poly(
+        g,
+        [
+          [-21, -22],
+          [21, -22],
+          [16, 25],
+          [-16, 25],
+        ],
+        white,
+        ink,
+      );
+      poly(
+        g,
+        [
+          [-25, -19],
+          [-21, -28],
+          [21, -28],
+          [25, -19],
+        ],
+        "#552234",
+        ink,
+      );
+      g.fillStyle = "#ad3826";
+      g.fillRect(-20, -9, 40, 24);
+      g.fillStyle = white;
+      g.font = "1000 16px system-ui";
+      g.textAlign = "center";
+      g.fillText("NUT", 0, 9, 36);
+      g.fillStyle = "#ffe062";
+      g.font = "bold 30px system-ui";
+      g.fillText("♫", -34, -9);
+      return;
+    }
+    if (stamp === "BOX") {
+      line(
+        g,
+        [
+          [-26, 28],
+          [-26, -24],
+        ],
+        white,
+        4,
+      );
+      for (let i = 0; i < 6; i++)
+        for (let j = 0; j < 4; j++) {
+          g.fillStyle = (i + j) % 2 ? ink : white;
+          g.fillRect(-25 + i * 10, -24 + j * 10 + Math.round(4 * Math.sin(i)), 10, 10);
+        }
+      return;
+    }
+    if (stamp === "RAM" || stamp === "SSH") {
+      if (stamp === "RAM")
+        for (let i = -24; i <= 24; i += 8) {
+          g.fillStyle = white;
+          g.fillRect(i, -25, 4, 50);
+        }
+      g.fillStyle = ink;
+      g.fillRect(-32, -19, 64, 38);
+      g.strokeStyle = hue;
+      g.lineWidth = 3;
+      g.strokeRect(-32, -19, 64, 38);
+      g.textAlign = "center";
+      g.fillStyle = "#80ffed";
+      g.font = "bold 20px monospace";
+      g.fillText(stamp === "RAM" ? stamp : ">SSH", 0, 7);
+      return;
+    }
+    poly(
+      g,
+      [
+        [-28, -20],
+        [22, -20],
+        [29, -12],
+        [29, 20],
+        [-28, 20],
+      ],
+      "#fff4c6",
+      ink,
+    );
+    g.fillStyle = hue;
+    g.fillRect(-28, -20, 50, 7);
+    g.fillStyle = ink;
+    g.textAlign = "center";
+    g.font = "1000 18px system-ui";
+    g.fillText(stamp, 0, 10, 50);
+  }
   // The argument travels from the speaker to the exact distance checked by the engine.
   function argument(f, other, face, floor, scale) {
     const a = f.action;
@@ -194,7 +355,9 @@
     const big = a.move === "special",
       heavy = a.move === "heavy";
     const hue = big
-      ? ["#ff7330", "#b586ff", "#ff4058", "#48ffe4", "#ffb900", "#9894ff", "#2fd6ff", "#ff6a91"][f.id]
+      ? ["#ff7330", "#b586ff", "#ff4058", "#48ffe4", "#ffb900", "#9894ff", "#2fd6ff", "#ff6a91", "#52ecff"][
+          f.id
+        ]
       : face === 1
         ? "#ffbe29"
         : "#34fff1";
@@ -236,28 +399,10 @@
         );
       }
       if (big) {
-        // Each office signature has a printed emblem on its flying memo.
         g.translate(end, dy);
         g.scale(face, 1);
         g.rotate(Math.sin(u * 7) * 0.2);
-        poly(
-          g,
-          [
-            [-28, -20],
-            [22, -20],
-            [29, -12],
-            [29, 20],
-            [-28, 20],
-          ],
-          "#fff4c6",
-          "#171431",
-        );
-        g.fillStyle = hue;
-        g.fillRect(-28, -20, 50, 7);
-        g.fillStyle = "#19132d";
-        g.textAlign = "center";
-        g.font = "1000 18px system-ui";
-        g.fillText(["A–Z", "?!", "BOX", "9 AM", "404", "VETO", "NEW", "REV A"][f.id], 0, 10, 50);
+        signatureProp(R[f.id].stamp, hue);
       }
     }
     g.restore();
@@ -396,6 +541,21 @@
         }
       }
       g.globalAlpha = 1;
+      // Drakey joins via a projected remote session, even in Free Play.
+      if (R[f.id].remote) {
+        g.save();
+        g.translate(f.x, floorY);
+        g.scale(actorScale, actorScale);
+        g.strokeStyle = "#61faff";
+        for (let i = 0; i < 3; i++) {
+          g.lineWidth = 2;
+          g.globalAlpha = 0.78 - i * 0.2;
+          g.beginPath();
+          g.ellipse(0, 0, 105 + i * 8, 14 + i * 3, 0, 0, Math.PI * 2);
+          g.stroke();
+        }
+        g.restore();
+      }
       person(g, R[f.id], f.x, floorY, actorScale, face, pose, s.elapsed);
       if (f.block && s.phase === "fight") {
         g.strokeStyle = f.guardTime > 0 ? "#e9faffc0" : "#9acbea70";
@@ -671,12 +831,12 @@
       if (i !== pick) {
         let o = document.createElement("option");
         o.value = i;
-        o.textContent = r.name;
+        o.textContent = r.fullName || r.name;
         $("opponent").append(o);
       }
     });
     $("opponent").value = old !== "" && Number(old) !== pick ? old : String(pick === 0 ? 1 : 0);
-    $("chosen").textContent = R[pick].name + " / " + R[pick].role;
+    $("chosen").textContent = (R[pick].fullName || R[pick].name) + " / " + R[pick].role;
     document.querySelectorAll(".card").forEach((b, i) => {
       b.setAttribute("aria-pressed", String(i === pick));
       b.classList.toggle("cpu-selected", i === Number($("opponent").value));
@@ -697,9 +857,7 @@
     let b = document.createElement("button");
     b.className = "card";
     b.dataset.fighter = r.name;
-    b.style.order = String(
-      ["Jordan", "Angus", "Daniel", "Greg", "Adam", "Jason", "Matt", "Christien"].indexOf(r.name),
-    );
+    b.style.order = String([6, ...E.campaign.map((c) => c.opponent)].indexOf(i));
     if (r.name === "Christien") b.classList.add("boss");
     b.setAttribute("aria-pressed", "false");
     let c = document.createElement("canvas");
@@ -746,7 +904,7 @@
           ? "INTERN"
           : careerIndex === 4
             ? "TECHNICAL OFFICER"
-            : careerIndex === 5
+            : careerIndex <= 6
               ? "SYSTEMS CHALLENGER"
               : "ENGINEERING CHALLENGER");
     $("careerHeading").textContent = done ? "CAREER COMPLETE" : "CLIMB THE OFFICE LADDER";
@@ -786,7 +944,7 @@
     $("careerChapter").textContent = done
       ? "ALL CHALLENGES CLEARED"
       : "CHAPTER 0" + (careerIndex + 1) + " / " + step.rank;
-    $("careerOpponent").textContent = done ? "OFFICE LEGEND" : op.name + " — " + step.title;
+    $("careerOpponent").textContent = done ? "OFFICE LEGEND" : (op.fullName || op.name) + " — " + step.title;
     $("careerBrief").textContent = done
       ? "You made it from induction to final sign-off. Replay the career or try free play."
       : step.brief;
@@ -849,8 +1007,7 @@
     $("careerFight").textContent =
       matchStage === null ? "" : "CAREER " + (matchStage + 1) + "/" + E.campaign.length;
     $("back").textContent = matchStage === null ? "← ROSTER" : "← CAREER";
-    $("stage").textContent =
-      "TOPIC: " + (s.topic === "PROCRASTINATION" ? "WHAT IS PROCRASTINATION?" : s.topic);
+    $("stage").textContent = "TOPIC: " + s.topic;
     for (const [id, f, face] of [
       ["faceP", s.p, 1],
       ["faceE", s.e, -1],
@@ -1001,7 +1158,7 @@
   const sky = $("skyline");
   sky.width = 960;
   sky.height = 540;
-  sky.getContext("2d").drawImage(OfficeStage.paint(7), 0, 0, 960, 540);
+  sky.getContext("2d").drawImage(OfficeStage.paint(OfficeStage.names.length), 0, 0, 960, 540);
   setMode("career");
   $("loading").hidden = true;
   $("app").hidden = false;

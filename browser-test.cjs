@@ -31,7 +31,7 @@ const http = require("node:http");
       () =>
         OfficeStage.source === "pixel-office" &&
         SpriteArt.source === "arcade-cels" &&
-        SpriteArt.portraits.length === 8 &&
+        SpriteArt.portraits.length === 9 &&
         !document.querySelector("#app").hidden,
       {},
       { timeout: 30000 },
@@ -50,17 +50,17 @@ const http = require("node:http");
       return {
         font: (await document.fonts.load("12px Arcade")).length,
         faces: distinct(SpriteArt.portraits),
-        scenes: distinct(Array.from({ length: 8 }, (_, i) => OfficeStage.paint(i))),
+        scenes: distinct(Array.from({ length: 9 }, (_, i) => OfficeStage.paint(i))),
       };
     });
-    assert.deepEqual(assets, { font: 1, faces: 8, scenes: 8 });
+    assert.deepEqual(assets, { font: 1, faces: 9, scenes: 9 });
     const artAudit = await p.evaluate(() => SpriteArt.verify());
-    assert.equal(artAudit.length, 80);
+    assert.equal(artAudit.length, 90);
     assert.ok(
       artAudit.every((x) => x.unique >= 2),
       "each pose family includes distinct artwork",
     );
-    console.log("ART_AUDIT", artAudit.length, 8 * 16, "frames");
+    console.log("ART_AUDIT", artAudit.length, 9 * 16, "frames");
     await p.screenshot({ path: "screenshots/desktop-career.png" });
     await p.locator("#sound").click();
     assert.equal(await p.locator("#sound").innerText(), "SOUND ON");
@@ -75,7 +75,7 @@ const http = require("node:http");
       true,
     );
     assert.equal(await p.evaluate(() => E.roster.find((r) => r.name === "Christien").style), "fade");
-    assert.equal(await p.locator(".careerStep").count(), 7);
+    assert.equal(await p.locator(".careerStep").count(), 8);
     assert.match(await p.locator("#careerOpponent").innerText(), /Angus/i);
     await p.locator("#careerStart").click();
     assert.match(await p.locator("#pn").innerText(), /Jordan/i);
@@ -84,12 +84,27 @@ const http = require("node:http");
     await p.locator("#rematch").click();
     assert.equal(await p.evaluate(() => officeQA().matchStage), 0);
     await p.locator("#back").click();
+    await p.evaluate(() => {
+      localStorage.setItem("office-fighter-career-v1", "4");
+      localStorage.setItem(
+        "office-fighter-records-v1",
+        JSON.stringify([null, null, null, null, { score: 2600, grade: "S" }, null, null]),
+      );
+    });
+    await p.reload();
+    await p.waitForSelector("#careerStart");
+    assert.match(await p.locator("#careerOpponent").innerText(), /Drakey/i);
+    await p.locator("#careerStart").click();
+    const moved = await p.evaluate(() => officeQA().careerRecords);
+    assert.equal(moved[4], null);
+    assert.equal(moved[5].score, 2600);
+    await p.locator("#back").click();
     await p.evaluate(() => localStorage.setItem("office-fighter-career-v1", "5"));
     await p.reload();
     await p.waitForSelector("#careerStart");
     assert.match(await p.locator("#careerOpponent").innerText(), /Matt/i);
     await p.locator("#careerStart").click();
-    assert.equal(await p.evaluate(() => officeQA().enemy), "Matt");
+    assert.equal(await p.evaluate(() => officeQA().enemy), "Hayensie");
     await p.locator("#back").click();
     await p.evaluate(() => localStorage.setItem("office-fighter-career-v1", "7"));
     await p.reload();
@@ -101,17 +116,17 @@ const http = require("node:http");
     await p.locator("#freeMode").click();
     await p.evaluate(() => window.scrollTo(0, 0));
     await p.screenshot({ path: "screenshots/desktop-select.png" });
-    assert.equal(await p.locator(".card").count(), 8);
+    assert.equal(await p.locator(".card").count(), 9);
     const portraits = await p.locator(".card canvas").evaluateAll((cs) => cs.map((c) => c.toDataURL()));
-    assert.equal(new Set(portraits).size, 8, "unique roster portraits");
+    assert.equal(new Set(portraits).size, 9, "unique roster portraits");
     const previews = [];
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 9; i++) {
       await p.locator(".card").nth(i).click();
       assert.equal(await p.locator(".card").nth(i).getAttribute("aria-pressed"), "true");
-      assert.equal(await p.locator("#opponent option").count(), 7);
+      assert.equal(await p.locator("#opponent option").count(), 8);
       previews.push(await p.locator("#leftPortrait").evaluate((c) => c.toDataURL()));
     }
-    assert.equal(new Set(previews).size, 8, "distinct selected previews");
+    assert.equal(new Set(previews).size, 9, "distinct selected previews");
     assert.match(await p.locator(".card").nth(0).innerText(), /Daniel/i);
     assert.match(await p.locator(".card").nth(1).innerText(), /Angus/i);
     assert.match(await p.locator(".card").nth(2).innerText(), /Greg/i);
@@ -122,7 +137,7 @@ const http = require("node:http");
     assert.match(await p.locator("#signature").innerText(), /Executive Override/i);
     await p.locator("#opponent").selectOption("0");
     await p.locator("#start").click();
-    assert.equal(await p.locator("#stage").innerText(), "TOPIC: MEETING PRIORITIES");
+    assert.equal(await p.locator("#stage").innerText(), "TOPIC: THE MERCEDES");
     assert.match(await p.locator("#pn").innerText(), /Christien/i);
     await p.locator("#back").click();
     assert(await p.locator("#leftPortrait").isVisible());
@@ -133,9 +148,29 @@ const http = require("node:http");
       logo: document.querySelector(".arcadeLogo").getBoundingClientRect().top,
     }));
     assert.ok(layout.start <= layout.height + 3 && layout.logo >= 0, "desktop select fits viewport");
+    await p.locator('[data-fighter="Greg"]').click();
+    await p.locator("#opponent").selectOption("8");
     await p.screenshot({ path: "screenshots/desktop-select.png" });
-    await p.locator(".card").nth(2).click();
-    assert.match(await p.locator("#chosen").innerText(), /Greg/i);
+    for (const [character, stage] of [
+      ["Angus", 0],
+      ["Daniel", 1],
+      ["Greg", 2],
+      ["Adam", 3],
+      ["Drakey", 4],
+      ["Jason", 5],
+      ["Hayensie", 6],
+      ["Christien", 7],
+    ]) {
+      await p.locator('[data-fighter="' + character + '"]').click();
+      await p.locator("#opponent").selectOption("6");
+      await p.locator("#start").click();
+      assert.equal(await p.evaluate(() => officeQA().stage), stage, character + " home stage");
+      await p.waitForTimeout(1000);
+      await p.screenshot({ path: "screenshots/" + character + ".png" });
+      await p.locator("#back").click();
+    }
+    await p.locator('[data-fighter="Jason"]').click();
+    assert.match(await p.locator("#chosen").innerText(), /Jason/i);
     await p.locator("#opponent").selectOption("0");
     await p.locator("#start").click();
     assert.equal(await p.locator("#stage").innerText(), "TOPIC: F1 TEAM LOYALTY");
@@ -171,7 +206,7 @@ const http = require("node:http");
     await p.reload();
     await p.waitForSelector("#careerStart");
     await p.locator("#freeMode").click();
-    assert.equal(await p.locator(".card").count(), 8);
+    assert.equal(await p.locator(".card").count(), 9);
     let m = await browser.newPage({
       viewport: { width: 844, height: 390 },
       isMobile: true,
@@ -251,7 +286,7 @@ const http = require("node:http");
           let s = officeQA();
           if (s.over) {
             inputs(new Set());
-            return { won: s.p.wins > s.e.wins, s, stored: localStorage.getItem("office-fighter-career-v1") };
+            return { won: s.p.wins > s.e.wins, s, stored: localStorage.getItem("office-fighter-career-v2") };
           }
           let gap = s.e.x - s.p.x,
             next = new Set();
@@ -273,13 +308,13 @@ const http = require("node:http");
     assert.equal(victory.won, true, "Jordan wins first debate through gameplay");
     assert.equal(victory.stored, "1", "victory saved before animation finishes");
     assert.ok(
-      (await cp.evaluate(() => JSON.parse(localStorage.getItem("office-fighter-records-v1"))))[0].score > 0,
+      (await cp.evaluate(() => JSON.parse(localStorage.getItem("office-fighter-records-v2"))))[0].score > 0,
     );
     await cp.locator("#back").click();
     await cp.reload();
     await cp.waitForSelector("#careerStart");
     assert.match(await cp.locator("#careerOpponent").innerText(), /Daniel/i);
-    assert.match(await cp.locator("#careerProgress").innerText(), /1 \/ 7/);
+    assert.match(await cp.locator("#careerProgress").innerText(), /1 \/ 8/);
     await cp.locator("#careerStart").click();
     assert.equal(await cp.evaluate(() => officeQA().enemy), "Daniel");
     let v2 = await playCareer(123);
@@ -291,9 +326,9 @@ const http = require("node:http");
     await cp.locator("#nextCareer").click();
     assert.equal(await cp.evaluate(() => officeQA().enemy), "Greg");
     await cp.locator("#back").click();
-    assert.match(await cp.locator("#careerProgress").innerText(), /2 \/ 7/);
+    assert.match(await cp.locator("#careerProgress").innerText(), /2 \/ 8/);
     let final;
-    for (let stage = 2; stage < 7; stage++) {
+    for (let stage = 2; stage < 8; stage++) {
       await cp.locator("#careerStart").click();
       assert.equal(await cp.evaluate(() => officeQA().matchStage), stage);
       for (let n = 0; n < 8; n++) {
@@ -308,9 +343,9 @@ const http = require("node:http");
       assert.ok(final.won, "career stage " + stage + " beatable");
       assert.equal(final.stored, String(stage + 1));
       console.log("Cleared", final.s.enemy, final.s.stats);
-      if (stage < 6) await cp.locator("#back").click();
+      if (stage < 7) await cp.locator("#back").click();
     }
-    assert.equal(final.stored, "7");
+    assert.equal(final.stored, "8");
     await cp.evaluate(() => {
       for (let i = 0; i < 90; i++) stepOfficeFrame();
     });
@@ -436,42 +471,52 @@ const http = require("node:http");
     await phone.locator("#back").tap();
     // Capture the actual signature release in an unmodified free-play match.
     await cp.locator("#freeMode").click();
-    await cp.locator("#start").click();
-    const sequence = await cp.evaluate(() => {
-      const key = (k, on) =>
-        window.dispatchEvent(new KeyboardEvent(on ? "keydown" : "keyup", { key: k, repeat: true }));
-      key("d", true);
-      key("k", true);
-      for (let i = 0; i < 1600; i++) {
-        let s = officeQA();
-        if (s.over) break;
-        if (s.p.meter >= 60) {
-          key("k", false);
-          key("l", true);
+    for (let id = 0; id < 9; id++) {
+      await cp.locator(".card").nth(id).click();
+      await cp.locator("#opponent").selectOption(id === 0 ? "1" : id === 6 ? "8" : "6");
+      await cp.locator("#start").click();
+      if (id === 0) assert.equal(await cp.locator("#stage").innerText(), "TOPIC: HOW MUCH MILK?");
+      const sequence = await cp.evaluate((id) => {
+        seedOffice(123);
+        const release = E.moveFor({ id }, "special").wind * 0.88;
+        const key = (k, on) =>
+          window.dispatchEvent(new KeyboardEvent(on ? "keydown" : "keyup", { key: k, repeat: true }));
+        key("d", true);
+        key("k", true);
+        for (let i = 0; i < 1600; i++) {
+          let s = officeQA();
+          if (s.over) break;
+          if (s.p.meter >= 60) {
+            key("k", false);
+            key("l", true);
+          }
+          if (s.p.action === "special" && s.p.windup > release) return true;
+          if (!s.p.action && s.p.meter < 60) {
+            key("l", false);
+            key("k", true);
+          }
+          stepOfficeFrame();
         }
-        if (s.p.action === "special" && s.p.windup > 0.43) return true;
-        if (!s.p.action && s.p.meter < 60) {
-          key("l", false);
-          key("k", true);
-        }
-        stepOfficeFrame();
-      }
-      return false;
-    });
-    assert.ok(sequence, "signature attack released");
-    await cp.screenshot({ path: "screenshots/dictionary.png" });
-    await cp.evaluate(() => {
-      for (let n = 0; n < 5; n++) stepOfficeFrame();
-    });
-    await cp.screenshot({ path: "screenshots/impact.png" });
+        return false;
+      }, id);
+      assert.ok(sequence, "signature attack released for fighter " + id);
+      await cp.screenshot({
+        path: id === 0 ? "screenshots/dictionary.png" : "screenshots/signature-" + id + ".png",
+      });
+      await cp.evaluate(() => {
+        for (let n = 0; n < 5; n++) stepOfficeFrame();
+      });
+      if (id === 0) await cp.screenshot({ path: "screenshots/impact.png" });
+      await cp.locator("#back").click();
+    }
     const sheet = await p.evaluate(() => {
       let c = document.createElement("canvas");
-      c.width = 960;
-      c.height = 640;
+      c.width = 720;
+      c.height = 960;
       let g = c.getContext("2d");
-      for (let i = 0; i < 8; i++) {
-        let x = (i % 4) * 240,
-          y = Math.floor(i / 4) * 320;
+      for (let i = 0; i < 9; i++) {
+        let x = (i % 3) * 240,
+          y = Math.floor(i / 3) * 320;
         g.fillStyle = "#243757";
         g.fillRect(x, y, 240, 320);
         g.save();

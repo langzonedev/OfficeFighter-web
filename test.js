@@ -91,9 +91,21 @@ const gauntlet = function gauntlet(E, check) {
   s.e.hp = 0;
   E.tick(s, 0.02, {}, () => 0.5, false);
   check(s.over && s.p.wins === 2, "match");
-  check(E.create(0, 2).topic === "F1 TEAM LOYALTY", "F1");
-  check(E.create(5, 0).topic === "MEETING PRIORITIES", "boss topic as player");
-  check(E.create(0, 5).topic === "MEETING PRIORITIES", "boss topic as opponent");
+  check(E.create(0, 3).topic === "F1 TEAM LOYALTY" && E.create(3, 2).topic === "F1 TEAM LOYALTY", "F1");
+  check(E.create(0, 2).topic === "CASUAL FRIDAY", "Greg hosts casual Friday");
+  check(E.create(5, 6).topic === "THE MERCEDES", "boss topic with Jordan");
+  check(E.create(0, 5).topic === "THE MERCEDES", "boss topic as opponent");
+  for (const [a, b] of [
+    [0, 1],
+    [1, 0],
+  ]) {
+    const debate = E.create(a, b);
+    check(debate.topic === "HOW MUCH MILK?", "rival debate");
+    for (const f of [debate.p, debate.e]) {
+      E.attempt(f, "quick", debate.topic);
+      check(f.line.includes(E.roster[f === debate.p ? b : a].name), "rivals address each other");
+    }
+  }
   check(E.roster[5].height < 1, "boss height");
   let boss = E.create(5, 0);
   boss.p.meter = 60;
@@ -109,8 +121,9 @@ const gauntlet = function gauntlet(E, check) {
   check(jason.build === "runner" && jason.beard === "trimmed" && jason.body < greg.body, "Jason art");
   check(bossArt.height < jason.height && bossArt.build === "fit", "short fit boss");
   check(
-    E.roster.length === 8 &&
-      E.roster.map((r) => r.name).join(",") === "Daniel,Angus,Greg,Jason,Adam,Christien,Jordan,Matt",
+    E.roster.length === 9 &&
+      E.roster.map((r) => r.name).join(",") ===
+        "Daniel,Angus,Greg,Jason,Adam,Christien,Jordan,Hayensie,Drakey",
     "team roster",
   );
   return scores;
@@ -120,7 +133,7 @@ console.log(gauntlet(E, (x, m) => assert.ok(x, m)));
 const stages = E.campaign;
 assert.deepEqual(
   stages.map((c) => E.roster[c.opponent].name),
-  ["Angus", "Daniel", "Greg", "Adam", "Jason", "Matt", "Christien"],
+  ["Angus", "Daniel", "Greg", "Adam", "Drakey", "Jason", "Hayensie", "Christien"],
 );
 assert.ok(
   stages.every(
@@ -131,8 +144,8 @@ assert.ok(
 );
 assert.equal(E.validProgress(-1), 0);
 assert.equal(E.validProgress("3"), 0);
-assert.equal(E.validProgress(7), 7);
-assert.throws(() => E.campaignMatch(7));
+assert.equal(E.validProgress(8), 8);
+assert.throws(() => E.campaignMatch(8));
 let results = [];
 for (let stage = 0; stage < stages.length; stage++) {
   let wins = 0;
@@ -164,7 +177,7 @@ for (let stage = 0; stage < stages.length; stage++) {
   }
   results.push({ stage, wins, total: 30 });
 }
-assert.ok(results[0].wins > results[6].wins);
+assert.ok(results[0].wins > results.at(-1).wins);
 assert.ok(results.every((r) => r.wins > 0));
 console.log("Campaign matches:", results);
 let dash = E.create(0, 1);
@@ -215,8 +228,8 @@ assert.ok(E.grade(grading).score > 2500);
 grading.p.wins = 0;
 grading.e.wins = 2;
 assert.equal(E.grade(grading), null);
-assert.equal(new Set(E.campaign.map((c) => c.tactic)).size, 7);
-console.log("Seven tactical profiles and career grades passed");
+assert.equal(new Set(E.campaign.map((c) => c.tactic)).size, 8);
+console.log("Eight tactical profiles and career grades passed");
 assert.equal(
   E.roster
     .filter((r) => ["Daniel", "Angus", "Greg", "Adam"].includes(r.name))
@@ -227,13 +240,22 @@ assert.equal(E.roster[5].role, "Discipline Manager");
 assert.equal(E.roster[5].style, "fade");
 assert.equal(E.roster[7].build, "heavy");
 assert.equal(E.roster[7].beard, "full");
+assert.equal(E.roster[8].role, "Senior Technical Officer");
+assert.equal(E.roster[7].role, "Principal Engineer");
+assert.ok(E.roster[8].remote);
+E.campaign.forEach((c, i) => {
+  assert.equal(c.rank, E.roster[c.opponent].role);
+  const s = E.campaignMatch(i);
+  assert.equal(E.create(6, c.opponent).topic, s.topic);
+  assert.equal(E.create(c.opponent, 6).topic, s.topic);
+});
 // Check each signature on both sides of its actual range boundary at game speed.
 const variants = new Set();
 for (let id = 0; id < E.roster.length; id++) {
   const spec = E.moveFor({ id }, "special");
   variants.add([spec.wind, spec.range, spec.damage].join("/"));
   for (const offset of [0, 1]) {
-    const s = E.create(id, (id + 1) % 8);
+    const s = E.create(id, (id + 1) % E.roster.length);
     s.p.meter = 60;
     s.e.x = s.p.x + spec.range + offset;
     E.attempt(s.p, "special", s.topic);
@@ -242,7 +264,7 @@ for (let id = 0; id < E.roster.length; id++) {
     assert.equal(s.p.meter, 0);
   }
 }
-assert.equal(variants.size, 8);
+assert.equal(variants.size, 9);
 
 // Use the browser's fixed 120 Hz step, sampling controls every fourth tick.
 // Compare repeated heavy attacks with a player who watches the wind-up.
@@ -276,5 +298,5 @@ const runs = [false, true].map((defend) =>
 );
 console.log("120 Hz campaign wins per 30, intermittent guard vs timed guard", runs);
 assert.ok(runs[1].every((x) => x > 0));
-assert.ok(runs[1][6] > runs[0][6]);
-assert.ok(runs[0][0] > runs[0][6]);
+assert.ok(runs[1].at(-1) > runs[0].at(-1));
+assert.ok(runs[0][0] > runs[0].at(-1));

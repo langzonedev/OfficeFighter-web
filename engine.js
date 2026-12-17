@@ -13,12 +13,13 @@ const E = (function officeEngine() {
       shirt: "#7e9cb0",
       style: "bald",
       special: "Dictionary Drop",
-      topic: "PROCRASTINATION",
+      stamp: "A–Z",
+      topic: "ICED LATTE RATIOS",
       lines: [
-        "That's not the definition!",
-        "Technically, you're wrong.",
-        "I looked it up!",
-        "Let me quote the dictionary.",
+        "I ordered coffee, not milk!",
+        "Two shots. Just a dash of milk.",
+        "Ice goes in first.",
+        "Check the definition of latte.",
       ],
     },
     {
@@ -33,13 +34,14 @@ const E = (function officeEngine() {
       beard: "scruffy",
       shirt: "#66766b",
       style: "scruff",
-      special: "Semantic Spiral",
-      topic: "PROCRASTINATION",
+      special: "Fourth Down",
+      stamp: "4TH",
+      topic: "FOURTH AND GOAL",
       lines: [
-        "That's literally what I said!",
-        "You're missing the point.",
-        "Define 'definition'.",
-        "We'll discuss it tomorrow.",
+        "Go for it on fourth!",
+        "Wardogs starts in five.",
+        "My PC can run both screens.",
+        "One more game. Then kickoff.",
       ],
     },
     {
@@ -48,19 +50,20 @@ const E = (function officeEngine() {
       body: 0.99,
       height: 1.02,
       build: "lean",
-      maturity: "mature",
+      maturity: "adult",
       skin: "#e2b29c",
-      hair: "#b45b2d",
+      hair: "#5b3422",
       beard: "ginger",
-      shirt: "#aa5650",
+      shirt: "#a4b7df",
       style: "short",
-      special: "Team Radio Rant",
-      topic: "F1 TEAM LOYALTY",
+      special: "Dress Code",
+      stamp: "TIE",
+      topic: "CASUAL FRIDAY",
       lines: [
-        "It's all about the strategy!",
-        "Check the lap times!",
-        "That was a racing incident!",
-        "Don't talk to me about tyres.",
+        "It's casual Friday, mate.",
+        "That shirt has a crease.",
+        "I brought a spare tie.",
+        "Even my sleeves line up.",
       ],
     },
     {
@@ -75,13 +78,14 @@ const E = (function officeEngine() {
       beard: "trimmed",
       shirt: "#786b9b",
       style: "short",
-      special: "Calendar Avalanche",
-      topic: "MEETING ETIQUETTE",
+      special: "Team Radio Rant",
+      stamp: "BOX",
+      topic: "F1 TEAM LOYALTY",
       lines: [
-        "Let's circle back.",
-        "Could've been an email.",
-        "Is there an agenda?",
-        "I'll book a follow-up.",
+        "Box, box, box!",
+        "Check the lap times!",
+        "That was a racing incident!",
+        "We should've gone with softs.",
       ],
     },
     {
@@ -96,13 +100,14 @@ const E = (function officeEngine() {
       beard: "short",
       shirt: "#c9c4cf",
       style: "short",
-      special: "Ticket Rejected",
-      topic: "RESTART OR REINSTALL",
+      special: "Nut Cup Encore",
+      stamp: "CUP",
+      topic: "THE COFFEE RUN",
       lines: [
-        "Have you restarted it?",
-        "That's not a priority one.",
-        "Raise a ticket.",
-        "Works on my machine.",
+        "♪ On the road again… ♪",
+        "Who's got my nut cup?",
+        "One flat white for the road.",
+        "I'll sing the next verse!",
       ],
     },
     {
@@ -117,12 +122,13 @@ const E = (function officeEngine() {
       shirt: "#39443f",
       style: "fade",
       special: "Executive Override",
-      topic: "MEETING PRIORITIES",
+      stamp: "SOS",
+      topic: "THE MERCEDES",
       lines: [
-        "What is the actual deliverable?",
-        "Can we get back to work?",
-        "Who signed off on this?",
-        "Right. Decision made.",
+        "The Merc's done it again.",
+        "Who moved the jump leads?",
+        "I just got it serviced!",
+        "I'll approve the tow truck.",
       ],
     },
     {
@@ -137,6 +143,7 @@ const E = (function officeEngine() {
       shirt: "#7da6ba",
       style: "short",
       special: "Fresh Perspective",
+      stamp: "NEW",
       topic: "FIRST DAY",
       lines: [
         "I've only just started!",
@@ -146,7 +153,8 @@ const E = (function officeEngine() {
       ],
     },
     {
-      name: "Matt",
+      name: "Hayensie",
+      fullName: "Matt (Hayensie)",
       role: "Principal Engineer",
       body: 1.24,
       height: 1.03,
@@ -157,13 +165,35 @@ const E = (function officeEngine() {
       beard: "full",
       shirt: "#584c70",
       style: "short",
-      special: "Design Review",
-      topic: "ENGINEERING STANDARDS",
+      special: "Kernel Panic",
+      stamp: "RAM",
+      topic: "PC DIAGNOSTICS",
       lines: [
-        "Where is the evidence?",
-        "Show me the design baseline.",
-        "That is not a requirement.",
-        "Back to the drawing board.",
+        "Gold Coast support, Hayensie here.",
+        "I can hear that fan from here.",
+        "Your RAM's in the wrong slots.",
+        "I wrote the driver.",
+      ],
+    },
+    {
+      name: "Drakey",
+      fullName: "Matt (Drakey)",
+      role: "Senior Technical Officer",
+      body: 1,
+      height: 1.01,
+      build: "athletic",
+      maturity: "adult",
+      style: "short",
+      beard: "trimmed",
+      remote: true,
+      special: "Remote Override",
+      stamp: "SSH",
+      topic: "REMOTE ACCESS",
+      lines: [
+        "Drakey here. Share your screen.",
+        "You won't find me in the office.",
+        "I'm already logged in.",
+        "Fixed it while you were on mute.",
       ],
     },
   ];
@@ -171,8 +201,8 @@ const E = (function officeEngine() {
     {
       opponent: 1,
       rank: "Technical Officer",
-      title: "The Induction",
-      brief: "First day, first disagreement. Learn to time your rebuttals.",
+      title: "Fourth and Goal",
+      brief: "Angus has American football on one screen and Wardogs on the other. Try getting his attention.",
       guard: 0.17,
       delay: 0.4,
       jitter: 0.32,
@@ -183,8 +213,8 @@ const E = (function officeEngine() {
     {
       opponent: 0,
       rank: "Technical Officer",
-      title: "The Definition Debate",
-      brief: "A simple definition somehow becomes a full-blown debate.",
+      title: "Too Much Milk",
+      brief: "Angus made Daniel an iced latte. Now they need you to settle how much milk is too much.",
       guard: 0.3,
       delay: 0.32,
       jitter: 0.29,
@@ -195,8 +225,8 @@ const E = (function officeEngine() {
     {
       opponent: 2,
       rank: "Technical Officer",
-      title: "The Racing Argument",
-      brief: "One innocent F1 opinion. One very long afternoon.",
+      title: "Casual Friday",
+      brief: "Greg turned up sharper than the boss. Defend your choice of Friday footwear.",
       guard: 0.4,
       delay: 0.25,
       jitter: 0.25,
@@ -207,8 +237,9 @@ const E = (function officeEngine() {
     {
       opponent: 4,
       rank: "Technical Officer",
-      title: "The Ticket Queue",
-      brief: "Apparently restarting it is not the same as fixing it.",
+      title: "The Coffee Run",
+      brief:
+        "Adam’s singing “On the Road Again” for the third time. Get his nut cup filled before the encore.",
       guard: 0.5,
       delay: 0.19,
       jitter: 0.22,
@@ -217,10 +248,22 @@ const E = (function officeEngine() {
       damage: 0.94,
     },
     {
+      opponent: 8,
+      rank: "Senior Technical Officer",
+      title: "Remote Access",
+      brief: "Nobody’s met Matt in the office. His remote session is already on your screen.",
+      guard: 0.54,
+      delay: 0.17,
+      jitter: 0.21,
+      hesitate: 0.195,
+      special: 0.71,
+      damage: 0.97,
+    },
+    {
       opponent: 3,
       rank: "Systems Manager",
-      title: "The Meeting",
-      brief: "Survive the meeting that could have been an email.",
+      title: "The Pit Wall",
+      brief: "Jason’s watching F1 replays. Tell him the pit crew got it right and see how far you get.",
       guard: 0.59,
       delay: 0.14,
       jitter: 0.2,
@@ -231,8 +274,8 @@ const E = (function officeEngine() {
     {
       opponent: 7,
       rank: "Principal Engineer",
-      title: "The Design Review",
-      brief: "Defend your decisions. Expect evidence, requirements and more evidence.",
+      title: "Gold Coast Support",
+      brief: "Matt can diagnose a PC from the Gold Coast just by listening to the fan. Try to stump him.",
       guard: 0.68,
       delay: 0.11,
       jitter: 0.18,
@@ -243,8 +286,9 @@ const E = (function officeEngine() {
     {
       opponent: 5,
       rank: "Discipline Manager",
-      title: "The Final Sign-off",
-      brief: "The boss has entered the discussion. Make your last argument count.",
+      title: "Roadside Assistance",
+      brief:
+        "Christien’s Mercedes has broken down again. Get the final sign-off before the tow truck arrives.",
       guard: 0.82,
       delay: 0.07,
       jitter: 0.14,
@@ -255,7 +299,16 @@ const E = (function officeEngine() {
   ];
   campaign.forEach(
     (c, i) =>
-      (c.tactic = ["impatient", "literalist", "mobile", "counter", "range", "reviewer", "executive"][i]),
+      (c.tactic = [
+        "impatient",
+        "literalist",
+        "mobile",
+        "counter",
+        "remote",
+        "range",
+        "reviewer",
+        "executive",
+      ][i]),
   );
   function campaignMatch(stage) {
     if (!Number.isInteger(stage) || stage < 0 || stage >= campaign.length)
@@ -309,6 +362,7 @@ const E = (function officeEngine() {
     [305, 0.4, 26],
     [320, 0.44, 26],
     [310, 0.54, 32],
+    [355, 0.5, 25],
   ];
   function moveFor(f, move) {
     if (move !== "special") return moves[move];
@@ -351,16 +405,9 @@ const E = (function officeEngine() {
     };
   }
   function create(a, b, difficulty = null) {
-    const topics = [roster[a].topic, roster[b].topic];
-    const topic = topics.includes("MEETING PRIORITIES")
-      ? "MEETING PRIORITIES"
-      : topics.includes("ENGINEERING STANDARDS")
-        ? "ENGINEERING STANDARDS"
-        : topics.includes("F1 TEAM LOYALTY")
-          ? "F1 TEAM LOYALTY"
-          : topics.every((t) => t === "PROCRASTINATION")
-            ? "PROCRASTINATION"
-            : roster[topics[1] === "PROCRASTINATION" ? a : b].topic;
+    // Jordan visits each opponent's room. Daniel and Angus have their own ongoing debate.
+    const host = [3, 5].find((id) => a === id || b === id) ?? (b === 6 ? a : b);
+    const topic = (a === 0 && b === 1) || (a === 1 && b === 0) ? "HOW MUCH MILK?" : roster[host].topic;
     return {
       difficulty,
       topic,
@@ -379,6 +426,70 @@ const E = (function officeEngine() {
       stats: { hits: 0, parries: 0, chains: 0, dashes: 0, specials: 0 },
     };
   }
+  const latteDebate = [
+    [
+      "Angus, this is a glass of milk!",
+      "I asked for an iced latte.",
+      "A dash. Look it up!",
+      "We're still debating this?",
+    ],
+    [
+      "Daniel, you said a splash!",
+      "Latte literally means milk.",
+      "Define a dash.",
+      "Same argument tomorrow?",
+    ],
+  ];
+  const replies = {
+    "ICED LATTE RATIOS": [
+      "That's barely a splash!",
+      "The ice takes up half the cup!",
+      "Ask Angus.",
+      "Try a long black.",
+    ],
+    "FOURTH AND GOAL": [
+      "Take the field goal!",
+      "Is that Wardogs on your PC?",
+      "You're still in the lobby!",
+      "Call a timeout!",
+    ],
+    "CASUAL FRIDAY": [
+      "They're my good sneakers!",
+      "Nobody sees us on mute.",
+      "It's Friday!",
+      "You're wearing a tie?",
+    ],
+    "F1 TEAM LOYALTY": [
+      "Your team had the faster car!",
+      "That pit stop was a disaster!",
+      "One race proves nothing.",
+      "Stay out another lap!",
+    ],
+    "THE COFFEE RUN": [
+      "I'll drive if you stop singing.",
+      "What's a nut cup?",
+      "Make mine a double.",
+      "Same song again?",
+    ],
+    "THE MERCEDES": [
+      "Again, Christien?",
+      "I booked the tow truck.",
+      "Try turning the key.",
+      "The bus leaves in five!",
+    ],
+    "PC DIAGNOSTICS": [
+      "You're on the Gold Coast!",
+      "How did you know?",
+      "It passed the memory test!",
+      "I updated that yesterday.",
+    ],
+    "REMOTE ACCESS": [
+      "Have we actually met?",
+      "Are you ever in the office?",
+      "That's my other monitor!",
+      "How did you fix that?",
+    ],
+  };
   function attempt(f, move, topic) {
     let m = moveFor(f, move);
     if (!m || f.action || f.stun > 0 || f.block || f.dash > 0 || f.meter < m.cost || f.hp <= 0) return false;
@@ -386,52 +497,20 @@ const E = (function officeEngine() {
     f.lastMove = move;
     f.meter -= m.cost;
     f.action = { move, m, t: 0, hit: false, landed: false };
-    const replies = {
-      "ENGINEERING STANDARDS": [
-        "That is already in the documentation!",
-        "It passed the test!",
-        "We can simplify the design!",
-        "That is scope creep!",
-      ],
-      "FIRST DAY": [
-        "Welcome to the team!",
-        "That is how we do it here.",
-        "Have you read the onboarding guide?",
-        "You will learn eventually.",
-      ],
-      "MEETING PRIORITIES": [
-        "We need another five minutes!",
-        "That was not in the scope!",
-        "Can we take this offline?",
-        "But we haven't finished arguing!",
-      ],
-      "F1 TEAM LOYALTY": [
-        "Your team had the faster car!",
-        "The constructors matter more!",
-        "That pit stop was a disaster!",
-        "One race proves nothing.",
-      ],
-      PROCRASTINATION: [
-        "That's not procrastination!",
-        "You are arguing semantics!",
-        "Look it up, then!",
-        "We could have finished by now!",
-      ],
-      "MEETING ETIQUETTE": [
-        "This could be an email!",
-        "We need an actual agenda!",
-        "Please stop saying circle back!",
-        "Who invited Finance?",
-      ],
-      "RESTART OR REINSTALL": [
-        "I already restarted it!",
-        "Did you read the error?",
-        "It's not a network issue!",
-        "That's not a fix!",
-      ],
-    };
-    let lines = topic === roster[f.id].topic ? roster[f.id].lines : replies[topic] || roster[f.id].lines;
-    f.line = move === "special" ? roster[f.id].special + "!" : lines[f.spoken++ % lines.length];
+    const r = roster[f.id];
+    if (move === "special") f.line = r.special + "!";
+    else {
+      const n = f.spoken++;
+      const debate = topic === "HOW MUCH MILK?" && latteDebate[f.id];
+      const reply = topic !== r.topic && replies[topic];
+      if (debate) f.line = debate[n % debate.length];
+      else if (!reply) f.line = r.lines[n % r.lines.length];
+      else if (f.id === 6) f.line = reply[n % reply.length];
+      else {
+        const lines = n % 2 ? reply : r.lines;
+        f.line = lines[Math.floor(n / 2) % lines.length];
+      }
+    }
     f.lineTime = 1.5;
     return true;
   }
@@ -474,7 +553,15 @@ const E = (function officeEngine() {
       let gap = Math.abs(p.x - e.x);
       let tactic = d?.tactic,
         preferred =
-          tactic === "impatient" ? 136 : tactic === "range" ? 170 : tactic === "reviewer" ? 156 : 145;
+          tactic === "remote"
+            ? 184
+            : tactic === "impatient"
+              ? 136
+              : tactic === "range"
+                ? 170
+                : tactic === "reviewer"
+                  ? 156
+                  : 145;
       e.retreat = Math.max(0, e.retreat - dt);
       enemy.dir = e.retreat > 0 ? 1 : gap > preferred ? Math.sign(p.x - e.x) : 0; // React after a visible wind-up. Predict repeated attacks and punish unsafe blocks.
       if (p.action && p.action !== e.observed) {
@@ -507,6 +594,10 @@ const E = (function officeEngine() {
         ) {
           enemy.dir = -1;
           enemy.dash = true;
+        } else if (tactic === "remote" && gap < 150 && r < 0.14 && e.dashCooldown === 0) {
+          enemy.dir = 1;
+          enemy.dash = true;
+          e.retreat = 0.12;
         } else if (tactic === "range" && gap < 145 && r < 0.13) {
           e.retreat = 0.15;
           enemy.dir = 1;

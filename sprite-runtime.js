@@ -24,7 +24,7 @@ const SpriteArt = (() => {
     boundsCache = new Map();
   function image(path) {
     const im = new Image();
-    im.src = "art/" + path + ".webp";
+    im.src = "art/" + path + ".webp?v=120";
     return im;
   }
   const faces = image("roster");
@@ -36,12 +36,24 @@ const SpriteArt = (() => {
     return c;
   }
   const ready = Promise.all([faces, ...sheets].map((im) => im.decode())).then(() => {
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < E.roster.length; i++) {
       const c = canvas(384, 512);
-      c.getContext("2d").drawImage(faces, (i % 4) * 384, Math.floor(i / 4) * 512, 384, 512, 0, 0, 384, 512);
+      c.getContext("2d").drawImage(faces, (i % 3) * 384, Math.floor(i / 3) * 512, 384, 512, 0, 0, 384, 512);
       portraits.push(c);
+      if (E.roster[i].remote) project(i);
     }
   });
+  // Bake fine scanlines into Drakey's projected image once, leaving the transparent edges intact.
+  function project(id) {
+    const img = sheets[id],
+      sheet = canvas(img.naturalWidth, img.naturalHeight),
+      ctx = sheet.getContext("2d");
+    ctx.drawImage(img, 0, 0);
+    ctx.globalCompositeOperation = "source-atop";
+    ctx.fillStyle = "#53f8ff32";
+    for (let y = 0; y < sheet.height; y += 4) ctx.fillRect(0, y, sheet.width, 1);
+    sheets[id] = sheet;
+  }
   function portrait(c, r, w, h, face = 1) {
     const im = portraits[E.roster.indexOf(r)];
     if (!im) return;
