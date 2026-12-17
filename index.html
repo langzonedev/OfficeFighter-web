@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#10151d" />
     <title>Office Fighter | Lang Systems</title>
-    <link rel="stylesheet" href="style.css?v=120" />
+    <link rel="stylesheet" href="style.css?v=130" />
   </head>
   <body>
     <canvas id="skyline" aria-hidden="true"> </canvas>
@@ -13,7 +13,17 @@
     <main id="app" hidden>
       <header>
         <span>LANG SYSTEMS &nbsp; / &nbsp; ARCADE LAB</span>
-        <button id="sound" aria-label="Toggle sound">SOUND OFF</button>
+        <div class="settings">
+          <label
+            >CPU
+            <select class="difficulty" aria-label="CPU difficulty">
+              <option value="easy">Easy</option>
+              <option value="normal">Normal</option>
+              <option value="classic">Classic</option>
+            </select></label
+          >
+          <button id="sound" aria-label="Toggle sound">SOUND OFF</button>
+        </div>
       </header>
       <section id="select">
         <div class="arcadeLogo" aria-label="Office Fighter">
@@ -116,14 +126,25 @@
               <small id="ew"> </small>
             </div>
           </div>
+          <div class="subtitles">
+            <div id="playerLine"></div>
+            <div id="enemyLine"></div>
+          </div>
           <div id="overlay" hidden>
             <h2 id="result"></h2>
             <p id="resultSub"></p>
             <div id="resultGrade" hidden></div>
+            <div id="matchOptions"></div>
             <button id="resume" class="primary">RESUME</button>
             <button id="nextCareer" class="primary" hidden>NEXT CHALLENGE</button>
             <button id="rematch">REMATCH</button>
             <button id="selectAgain">CHANGE FIGHTER</button>
+            <button id="showLog">DEBATE LOG</button>
+            <div id="debateLog" hidden>
+              <h3>DEBATE LOG</h3>
+              <div id="transcript" tabindex="0"></div>
+              <button id="closeLog">BACK</button>
+            </div>
           </div>
         </div>
         <div class="controls">
@@ -131,23 +152,24 @@
             <button data-key="left" aria-label="Move left">◀</button>
             <button data-key="right" aria-label="Move right">▶</button>
             <button data-key="dash" id="dash">DASH<small>Q</small></button>
-            <button data-key="block">GUARD<small>SPACE</small></button>
           </div>
           <div>
+            <button data-key="block">GUARD<small>SPACE</small></button>
             <button data-key="quick">REBUTTAL<small>J</small></button>
             <button data-key="heavy">COUNTER<small>K</small></button>
             <button data-key="special" id="special">SPECIAL<small>L / 60%</small></button>
           </div>
         </div>
+        <p class="touchHint">Hold an attack to repeat. Guard just before impact to parry.</p>
         <p class="hint">
           Tap guard just before impact to parry. Chain J → K → L on hit. Purple meter powers specials at 60%.
         </p>
       </section>
-      <footer>OFFICE FIGHTER &nbsp; // &nbsp; PLAYTEST 1.2 &nbsp; · &nbsp; FICTIONAL COLLEAGUES</footer>
+      <footer>OFFICE FIGHTER &nbsp; // &nbsp; PLAYTEST 1.3 &nbsp; · &nbsp; FICTIONAL COLLEAGUES</footer>
     </main>
-    <script src="engine.js?v=120"></script>
-    <script src="sprite-runtime.js?v=120"></script>
-    <script src="stage-runtime.js?v=120"></script>
-    <script src="game.js?v=120"></script>
+    <script src="engine.js?v=130"></script>
+    <script src="sprite-runtime.js?v=130"></script>
+    <script src="stage-runtime.js?v=130"></script>
+    <script src="game.js?v=130"></script>
   </body>
 </html>

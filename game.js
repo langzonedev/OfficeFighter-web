@@ -112,21 +112,69 @@
     cropTop = Math.max(0, (540 - viewH) * 0.78);
   }
   const artPortraits = SpriteArt.portraits;
-  function bubble(c, f, x, y) {
-    if (f.lineTime <= 0) return;
-    const text = f.line;
-    const mobile = viewH > 700;
-    c.font = mobile ? "800 28px system-ui" : "700 17px system-ui";
-    let w = Math.min(430, c.measureText(text).width + 30),
-      left = x - w / 2;
-    c.fillStyle = "#101927c9";
-    c.fillRect(left, y, w, mobile ? 55 : 28);
-    c.fillStyle = f === s.p ? "#ffcf54" : "#65f2ee";
-    c.fillRect(left, y, 3, mobile ? 55 : 28);
-    c.textAlign = "center";
-    c.fillStyle = "#fff0dc";
-    c.fillText(text, x, y + (mobile ? 37 : 19), w - 18);
+  const levelKey = "office-fighter-cpu";
+  let level = "easy";
+  try {
+    const saved = localStorage.getItem(levelKey);
+    if (Object.hasOwn(E.levels, saved)) level = saved;
+  } catch {}
+  $("matchOptions").append(document.querySelector(".settings label").cloneNode(true));
+  const selectors = document.querySelectorAll(".difficulty");
+  for (const select of selectors) {
+    select.value = level;
+    select.onchange = () => {
+      level = select.value;
+      for (const other of selectors) other.value = level;
+      if (active && s) E.setLevel(s, level);
+      try {
+        localStorage.setItem(levelKey, level);
+      } catch {}
+    };
   }
+  // Keep one recent follow-up per speaker on screen. The log retains every attack.
+  const speech = { p: { el: $("playerLine") }, e: { el: $("enemyLine") } };
+  let history = [];
+  function updateSpeech(dt) {
+    for (const key of ["p", "e"]) {
+      const f = s[key],
+        channel = speech[key];
+      if (channel.fighter !== f) {
+        Object.assign(channel, { fighter: f, id: 0, remaining: 0, pending: "" });
+        channel.el.textContent = "";
+      }
+      if (f.speechId !== channel.id) {
+        channel.id = f.speechId;
+        channel.pending = f.line;
+        history.push({ round: s.round, name: R[f.id].name, key, text: f.line });
+      }
+      channel.remaining -= dt;
+      if (channel.remaining <= 0 && channel.pending) {
+        channel.el.textContent = channel.pending;
+        channel.remaining = 3.2;
+        channel.pending = "";
+      } else if (channel.remaining <= -1 && channel.el.textContent) channel.el.textContent = "";
+    }
+  }
+  $("showLog").onclick = () => {
+    const transcript = $("transcript");
+    transcript.replaceChildren();
+    if (!history.length) transcript.textContent = "Throw a rebuttal to start the debate.";
+    for (const entry of history) {
+      const row = document.createElement("p"),
+        speaker = document.createElement("strong");
+      speaker.textContent = "R" + entry.round + " · " + entry.name + "  ";
+      speaker.className = entry.key;
+      row.append(speaker, entry.text);
+      transcript.append(row);
+    }
+    $("debateLog").hidden = false;
+    transcript.scrollTop = transcript.scrollHeight;
+    $("closeLog").focus({ preventScroll: true });
+  };
+  $("closeLog").onclick = () => {
+    $("debateLog").hidden = true;
+    $("showLog").focus({ preventScroll: true });
+  };
   function beep(type) {
     if (!sound || !ac) return;
     try {
@@ -478,23 +526,32 @@
     g.translate(0, -cropTop);
     let id = OfficeStage.idFor(s, matchStage);
     // Project the same simulation onto wider sprite stances and protect both screen edges.
-    const portraitMode = innerWidth < innerHeight && innerWidth <= 700;
+    const portraitMode = innerWidth <= innerHeight;
+    const widePhone = matchMedia("(orientation: landscape) and (max-height: 540px)").matches;
     const cr = cv.getBoundingClientRect(),
       hr = $("hud").getBoundingClientRect();
     const hudBottom = cr.height ? Math.max(0, ((hr.bottom - cr.top) * viewH) / cr.height) : 88;
-    const floorY = cropTop + viewH - (viewH < 420 ? 39 : portraitMode ? 83 : 47);
-    const room = floorY - cropTop - hudBottom - 8;
-    const size = Math.min(portraitMode ? 1.06 : 1.24, room / 354);
+    const sub = document.querySelector(".subtitles").getBoundingClientRect();
+    const quoteY = (viewH * (sub.top - cr.top)) / cr.height;
+    const floorY = cropTop + quoteY - (widePhone ? 4 : 10);
+    const room = quoteY - hudBottom - (widePhone ? 9 : 16);
     const gap = s.e.x - s.p.x;
-    const distance = Math.min(960 - 282 * size, gap * 0.64 + 143 * size);
-    const margin = distance / 2 + 141 * size;
-    const mid = Math.min(960 - margin, Math.max(margin, (s.p.x + s.e.x) / 2));
+    const inset = widePhone
+      ? (document.querySelector(".controls > div").getBoundingClientRect().right * 960) / cr.width
+      : 0;
+    // Pull back gradually at long range so approaching an opponent always shows movement.
+    const widthScale = widePhone ? Math.max(0.56, (960 - 2 * inset - 0.51 * gap) / 425) : 1.35;
+    const size = Math.max(0.2, Math.min(portraitMode ? 1.29 : widthScale, room / (widePhone ? 326 : 348)));
+    const limit = Math.max(175, 960 - 2 * inset - 282 * size);
+    const distance = Math.min(limit, gap * (widePhone ? 0.51 : 0.64) + 143 * size);
+    const margin = distance / 2 + 141 * size + inset;
+    const mid = widePhone ? 480 : Math.min(960 - margin, Math.max(margin, (s.p.x + s.e.x) / 2));
     const targetZoom = portraitMode ? Math.min(1.91, 960 / (distance + 282 * size)) : 1;
     camZoom = dt ? Math.min(targetZoom, camZoom + (targetZoom - camZoom) * Math.min(1, dt * 7)) : targetZoom;
     const edge = 480 / camZoom;
     camX = Math.max(edge, Math.min(960 - edge, mid));
     const recoil = shake > 0 ? Math.sin(s.elapsed * 92) * shake : 0;
-    const actorScale = Math.min(size, room / (354 * camZoom));
+    const actorScale = Math.min(size, room / ((widePhone ? 326 : 348) * camZoom));
     const player = { ...s.p, x: mid - distance / 2 },
       cpu = { ...s.e, x: mid + distance / 2 };
     g.imageSmoothingEnabled = false;
@@ -505,6 +562,9 @@
     if (portraitMode) {
       const h = Math.max(540, viewH / camZoom + 75);
       g.drawImage(OfficeStage.paint(id), 0, floorY - h + 55, 960, h);
+    } else if (widePhone) {
+      const h = Math.max(540, viewH * 1.35);
+      g.drawImage(OfficeStage.paint(id), -96, floorY - h * 0.78, 1152, h);
     } else OfficeStage.draw(g, s, matchStage, Math.max(540, viewH));
     g.fillStyle = "#09072938";
     g.fillRect(0, 0, 960, Math.max(viewH, 540));
@@ -581,11 +641,7 @@
       impact({ ...e, x: e.x + delta }, floorY, actorScale);
     }
     g.restore();
-    // Screen-space speech remains readable when the camera tracks.
-    let quoteY = cropTop + viewH - (portraitMode ? 65 : 32);
-    s.visual = { hudBottom, viewH, actors: visual, actorScale, quoteY: quoteY - cropTop };
-    bubble(g, s.p, 240, quoteY);
-    bubble(g, s.e, 720, quoteY);
+    s.visual = { hudBottom, viewH, actors: visual, actorScale, quoteY };
     if (slowFlash > 0) {
       g.fillStyle = "rgba(255,228,175," + Math.min(0.12, slowFlash) + ")";
       g.fillRect(0, cropTop, 960, viewH);
@@ -598,7 +654,7 @@
       const left = cutIn.who === "p";
       g.save();
       g.globalAlpha = Math.min(1, cutIn.life * 5);
-      g.translate(left ? 0 : 960, viewH - (portraitMode ? 137 : 103));
+      g.translate(left ? 0 : 960, quoteY - 70);
       g.scale(left ? 1 : -1, 1);
       poly(
         g,
@@ -629,7 +685,7 @@
         : s.time > 59.55
           ? "ROUND " + s.round
           : "DEBATE!";
-      const y = round ? viewH - (portraitMode ? 165 : 92) : centerY;
+      const y = round ? quoteY - 56 : centerY;
       g.globalAlpha = round ? 1 : Math.min(1, (s.time - 59.2) * 6);
       const banner = color(g, "#12102900", "#12102900", 0, y, 960, 0);
       banner.addColorStop(0.29, "#121029ee");
@@ -677,6 +733,8 @@
     paused = true;
     clear();
     $("overlay").hidden = false;
+    $("debateLog").hidden = true;
+    $("matchOptions").hidden = kind !== "pause";
     const isPause = kind === "pause",
       career = matchStage !== null;
     $("resume").hidden = !isPause;
@@ -687,7 +745,7 @@
     $("resultGrade").hidden = true;
     if (isPause) {
       $("result").textContent = "COFFEE BREAK";
-      $("resultSub").textContent = "The meeting can wait.";
+      $("resultSub").textContent = "Hold to repeat attacks. Tap Guard just before impact to parry.";
       return;
     }
     if (career) {
@@ -818,6 +876,7 @@
         cutIn.life -= dt;
         if (cutIn.life <= 0) cutIn = null;
       }
+      updateSpeech(dt);
       hud();
       draw(dt);
       if (s.over && s.wait < 0.9) overlay("end");
@@ -992,6 +1051,9 @@
   function startMatch(state) {
     clear();
     s = state;
+    E.setLevel(s, level);
+    history = [];
+    updateSpeech(0);
     active = true;
     paused = false;
     fx = [];
@@ -1069,9 +1131,11 @@
     q: "dash",
   };
   window.addEventListener("keydown", (e) => {
-    if (!active || e.target.tagName === "SELECT" || e.metaKey || e.altKey || e.ctrlKey) return;
+    if (e.target.tagName === "SELECT" && paused) return;
+    if (!active || e.metaKey || e.altKey || e.ctrlKey) return;
     if (e.key === "Escape" && !e.repeat && !s.over) {
-      paused ? resume() : overlay("pause");
+      if (!$("debateLog").hidden) $("closeLog").click();
+      else paused ? resume() : overlay("pause");
       return;
     }
     if (paused) return;
@@ -1102,9 +1166,20 @@
         queued.set(b.dataset.key, performance.now() + 220);
       b.classList.add("held");
     });
+    // Pointer capture keeps each thumb independent, including a slide between arrows.
+    if (["left", "right"].includes(b.dataset.key))
+      b.addEventListener("pointermove", (e) => {
+        if (!pointers.has(e.pointerId)) return;
+        const next = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-key]")?.dataset.key;
+        if (next !== "left" && next !== "right") return;
+        pointers.set(e.pointerId, next);
+        for (const arrow of b.parentElement.querySelectorAll("[aria-label]"))
+          arrow.classList.toggle("held", held(arrow.dataset.key));
+      });
     let end = (e) => {
       pointers.delete(e.pointerId);
-      if (!held(b.dataset.key)) b.classList.remove("held");
+      for (const button of b.parentElement.querySelectorAll(".held"))
+        if (!held(button.dataset.key)) button.classList.remove("held");
     };
     for (let evt of ["pointerup", "pointercancel", "lostpointercapture"]) b.addEventListener(evt, end);
   });
@@ -1146,6 +1221,8 @@
               matchStage,
               replayMatch,
               careerRecords: careerRecords.slice(),
+              level: s.level,
+              logLength: history.length,
               difficulty: s.difficulty,
               stats: { ...s.stats },
               stage: OfficeStage.idFor(s, matchStage),

@@ -62,6 +62,8 @@ const http = require("node:http");
     );
     console.log("ART_AUDIT", artAudit.length, 9 * 16, "frames");
     await p.screenshot({ path: "screenshots/desktop-career.png" });
+    assert.equal(await p.locator("header .difficulty").inputValue(), "easy");
+    await p.locator("header .difficulty").selectOption("classic");
     await p.locator("#sound").click();
     assert.equal(await p.locator("#sound").innerText(), "SOUND ON");
     await p.locator("#sound").click();
@@ -81,7 +83,10 @@ const http = require("node:http");
     assert.match(await p.locator("#pn").innerText(), /Jordan/i);
     assert.match(await p.locator("#en").innerText(), /Angus/i);
     await p.locator("#pause").click();
+    assert.equal(await p.evaluate(() => officeQA().level), "classic");
+    await p.locator("#matchOptions .difficulty").selectOption("normal");
     await p.locator("#rematch").click();
+    assert.equal(await p.evaluate(() => officeQA().level), "normal");
     assert.equal(await p.evaluate(() => officeQA().matchStage), 0);
     await p.locator("#back").click();
     await p.evaluate(() => {
@@ -94,6 +99,7 @@ const http = require("node:http");
     await p.reload();
     await p.waitForSelector("#careerStart");
     assert.match(await p.locator("#careerOpponent").innerText(), /Drakey/i);
+    assert.equal(await p.locator("header .difficulty").inputValue(), "normal");
     await p.locator("#careerStart").click();
     const moved = await p.evaluate(() => officeQA().careerRecords);
     assert.equal(moved[4], null);
@@ -241,9 +247,11 @@ const http = require("node:http");
       ),
       "landscape fighter visibility " + JSON.stringify(landscapeVisual),
     );
+    assert.ok(landscapeVisual.actorScale>=0.85,"landscape close range camera");
     await m.screenshot({ path: "screenshots/mobile-fight.png" });
     await m.locator("#pause").tap();
     assert.equal(await m.locator("#overlay").isVisible(), true);
+    await m.screenshot({path:"screenshots/mobile-pause.png"});
     await m.locator("#resume").tap();
     assert.equal(await m.locator("#overlay").isVisible(), false);
     await m.locator("#back").tap();
@@ -272,6 +280,7 @@ const http = require("node:http");
       Math.random = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
     });
     await cp.goto(url);
+    await cp.locator("header .difficulty").selectOption("classic");
     async function playCareer(seed) {
       return cp.evaluate((n) => {
         seedOffice(n);
@@ -384,7 +393,7 @@ const http = require("node:http");
         b = document.querySelector(".controls").getBoundingClientRect();
       return {
         arena: a.width,
-        controlWidth: document.querySelector(".controls>div").getBoundingClientRect().width,
+        controlWidth: document.querySelector(".controls").getBoundingClientRect().width,
         top: a.top,
         bottom: b.bottom,
         width: innerWidth,
@@ -409,8 +418,36 @@ const http = require("node:http");
       "portrait fighter visibility " + JSON.stringify(pv),
     );
     await phone.screenshot({ path: "screenshots/portrait-fight.png" });
+    const firstLine = await phone.locator("#playerLine").innerText();
+    const touches = await phone.context().newCDPSession(phone);
+    const point = async (key, id) => {
+      const box = await phone.locator("[data-key=" + key + "]").boundingBox();
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2, id };
+    };
+    const [right, left, jab] = await Promise.all([point("right", 1), point("left", 1), point("quick", 2)]);
+    const multi = (type, ...touchPoints) => touches.send("Input.dispatchTouchEvent", { type, touchPoints });
+    await multi("touchStart", right);
+    await multi("touchStart", right, jab);
+    await phone.waitForTimeout(150);
+    assert.equal(await phone.locator(".held").count(), 2);
+    await multi("touchMove", left, jab);
+    await phone.waitForSelector("[data-key=left].held", { timeout: 1500 });
+    await phone.waitForTimeout(1100);
+    await multi("touchEnd");
+    assert.ok(firstLine.length > 0);
+    assert.equal(
+      await phone.locator("#playerLine").innerText(),
+      firstLine,
+      "a combo cannot overwrite a fresh caption",
+    );
+    assert.equal(await phone.locator(".held").count(), 0);
+    await phone.screenshot({ path: "screenshots/portrait-combo.png" });
     await phone.locator("#pause").tap();
     assert.equal(await phone.locator("#overlay").isVisible(), true);
+    await phone.locator("#showLog").tap();
+    assert.ok((await phone.locator("#transcript p").count()) >= 2);
+    await phone.screenshot({ path: "screenshots/portrait-log.png" });
+    await phone.locator("#closeLog").tap();
     await phone.locator("#resume").tap();
     await phone.locator("#back").tap();
     await phone.locator("#freeMode").tap();
@@ -424,6 +461,11 @@ const http = require("node:http");
       [667, 375],
       [932, 430],
       [1024, 600],
+      [768, 1024],
+      [820, 1180],
+      [1024, 768],
+      [1180, 820],
+      [1280, 720],
       [1366, 768],
       [1920, 1080],
     ]) {
@@ -433,6 +475,8 @@ const http = require("node:http");
       await phone.locator("#opponent").selectOption("5");
       await phone.locator("#start").tap();
       await phone.waitForTimeout(120);
+      if ([320, 568, 667, 932, 1024, 768, 1366, 1180].includes(width))
+        await phone.screenshot({ path: "screenshots/v" + width + ".png" });
       const layout = await phone.evaluate(() => {
         const buttons = [...document.querySelectorAll(".controls button")].map((b) =>
           b.getBoundingClientRect(),
@@ -442,8 +486,14 @@ const http = require("node:http");
           w: innerWidth,
           h: innerHeight,
           buttons: buttons.every(
-            (b) => b.height >= 44 && b.bottom <= innerHeight + 1 && b.x >= 0 && b.right <= innerWidth + 1,
+            (b) =>
+              b.width >= 44 &&
+              b.height >= 44 &&
+              b.bottom <= innerHeight + 1 &&
+              b.x >= 0 &&
+              b.right <= innerWidth + 1,
           ),
+          split: buttons[1].right <= innerWidth / 2 + 1 && buttons[4].left >= innerWidth / 2 - 1,
           scroll: document.documentElement.scrollWidth,
           visual,
         };
@@ -452,6 +502,7 @@ const http = require("node:http");
       console.log("Viewport", width, height, layout.buttons, v.actorScale.toFixed(2));
       assert.ok(
         layout.buttons &&
+          layout.split &&
           layout.scroll <= width + 1 &&
           v.actors.every(
             (a) => a.top >= v.hudBottom + 2 && a.bottom <= v.quoteY + 1 && a.left >= 0 && a.right <= 960,
@@ -465,7 +516,7 @@ const http = require("node:http");
     await phone.locator("#pause").tap();
     await phone.setViewportSize({ width: 844, height: 390 });
     await phone.locator("#resume").tap();
-    await phone.waitForFunction(() => officeQA().visual.viewH < 410);
+    await phone.waitForFunction(() => officeQA().visual.viewH < 440);
     await phone.evaluate(() => window.dispatchEvent(new Event("blur")));
     assert.ok(await phone.locator("#overlay").isVisible());
     await phone.locator("#back").tap();

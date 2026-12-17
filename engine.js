@@ -310,11 +310,28 @@ const E = (function officeEngine() {
         "executive",
       ][i]),
   );
-  function campaignMatch(stage) {
+  // Keep the original rules available for returning players and seeded comparisons.
+  const levels = {
+    easy: { read: 0.4, repeat: 0.03, recovery: 0.59, damage: 0.61, reaction: 0.09, speed: 0.8, parry: 0.22 },
+    normal: {
+      read: 0.56,
+      repeat: 0.06,
+      recovery: 0.37,
+      damage: 0.76,
+      reaction: 0.07,
+      speed: 0.92,
+      parry: 0.17,
+    },
+    classic: { read: 1, repeat: 0.125, recovery: 0, damage: 1, reaction: 0, speed: 1, parry: 0.14 },
+  };
+  function setLevel(s, level) {
+    s.level = Object.hasOwn(levels, level) ? level : "easy";
+  }
+  function campaignMatch(stage, level) {
     if (!Number.isInteger(stage) || stage < 0 || stage >= campaign.length)
       throw Error("Invalid campaign stage");
     const c = campaign[stage],
-      s = create(6, c.opponent, c);
+      s = create(6, c.opponent, c, level);
     s.topic = roster[c.opponent].topic;
     return s;
   }
@@ -382,7 +399,7 @@ const E = (function officeEngine() {
       walk: 0,
       wins: 0,
       line: "",
-      lineTime: 0,
+      speechId: 0,
       spoken: 0,
       retreat: 0,
       vx: 0,
@@ -404,12 +421,13 @@ const E = (function officeEngine() {
       landed: false,
     };
   }
-  function create(a, b, difficulty = null) {
+  function create(a, b, difficulty = null, level = "easy") {
     // Jordan visits each opponent's room. Daniel and Angus have their own ongoing debate.
     const host = [3, 5].find((id) => a === id || b === id) ?? (b === 6 ? a : b);
     const topic = (a === 0 && b === 1) || (a === 1 && b === 0) ? "HOW MUCH MILK?" : roster[host].topic;
     return {
       difficulty,
+      level: Object.hasOwn(levels, level) ? level : "easy",
       topic,
       p: fighter(a, 235),
       e: fighter(b, 725),
@@ -511,7 +529,7 @@ const E = (function officeEngine() {
         f.line = lines[Math.floor(n / 2) % lines.length];
       }
     }
-    f.lineTime = 1.5;
+    f.speechId++;
     return true;
   }
   function reset(s) {
@@ -547,9 +565,12 @@ const E = (function officeEngine() {
     const p = s.p,
       e = s.e;
     let enemy = {};
-    const d = s.difficulty;
+    const d = s.difficulty,
+      tuning = levels[s.level];
     if (ai) {
       s.ai -= dt;
+      // Wait after committing to a move. A decision timer alone expires during the animation.
+      if (e.action) s.ai = Math.max(s.ai, tuning.recovery);
       let gap = Math.abs(p.x - e.x);
       let tactic = d?.tactic,
         preferred =
@@ -567,10 +588,14 @@ const E = (function officeEngine() {
       if (p.action && p.action !== e.observed) {
         e.observed = p.action;
         const m = p.action.m;
-        const read = Math.min(0.96, (d?.guard ?? 0.6) + Math.min(0.35, 0.125 * p.repeats));
+        const read = Math.min(
+          0.96,
+          (d?.guard ?? 0.6) * tuning.read + Math.min(0.35, tuning.repeat * p.repeats),
+        );
         e.react =
           gap <= m.range + 22 && random() < read * (e.action || e.stun ? 0.48 : 1)
-            ? Math.max(0.045, 0.055 + (d?.delay ?? 0.15) * 0.38 + 0.055 * random() - 0.018 * p.repeats)
+            ? tuning.reaction +
+              Math.max(0.045, 0.055 + (d?.delay ?? 0.15) * 0.38 + 0.055 * random() - 0.018 * p.repeats)
             : 0;
       }
       if (e.react > 0) {
@@ -618,7 +643,6 @@ const E = (function officeEngine() {
     ];
     for (const [f, o, k] of pairs) {
       f.stun = Math.max(0, f.stun - dt);
-      f.lineTime = Math.max(0, f.lineTime - dt);
       f.dashCooldown = Math.max(0, f.dashCooldown - dt);
       f.parryCooldown = Math.max(0, f.parryCooldown - dt);
       f.guardBreak = Math.max(0, f.guardBreak - dt);
@@ -634,7 +658,7 @@ const E = (function officeEngine() {
         f.parryCooldown === 0 &&
         f === p
       ) {
-        f.guardTime = 0.14;
+        f.guardTime = tuning.parry;
         f.parryCooldown = 1.1;
       }
       f.guardHeld = wantsGuard;
@@ -663,7 +687,7 @@ const E = (function officeEngine() {
         f.dash = Math.max(0, f.dash - dt);
         f.vx = f.dashDir * 540;
       } else if (!f.action && f.stun === 0 && !f.block) {
-        let target = dir * 245;
+        let target = dir * 245 * (f === e ? tuning.speed : 1);
         f.vx += (target - f.vx) * Math.min(1, dt * 22);
         if (k.move) attempt(f, k.move, s.topic);
       } else f.vx *= Math.max(0, 1 - dt * (f.stun > 0 ? 13 : 25));
@@ -692,7 +716,7 @@ const E = (function officeEngine() {
     for (const [f, o, move, m] of hits) {
       let blocked = o.block,
         parried = blocked && o.guardTime > 0;
-      let raw = m.damage * (f === e ? (d?.damage ?? 1) : 1),
+      let raw = m.damage * (f === e ? (d?.damage ?? 1) * tuning.damage : 1),
         damage = blocked ? Math.ceil(raw * 0.22) : Math.round(raw);
       if (parried) {
         o.guardTime = 0;
@@ -707,7 +731,7 @@ const E = (function officeEngine() {
         continue;
       }
       if (blocked) {
-        if (o === e && random() < (d?.guard ?? 0.64) + p.repeats * 0.14) o.punish = true;
+        if (o === e && random() < ((d?.guard ?? 0.64) + p.repeats * 0.14) * tuning.read) o.punish = true;
         o.focus = clamp(o.focus - (move === "quick" ? 12 : move === "heavy" ? 27 : 44), 0, 100);
         if (o.focus === 0) {
           o.punish = false;
@@ -770,6 +794,8 @@ const E = (function officeEngine() {
     reset,
     campaign,
     campaignMatch,
+    setLevel,
+    levels,
     advance,
     validProgress,
     grade,

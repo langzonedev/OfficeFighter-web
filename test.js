@@ -11,7 +11,7 @@ const gauntlet = function gauntlet(E, check) {
         if (a !== b) {
           let seed = 1 + a * 33 + b * 13 + k * 99;
           const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
-          let s = E.create(a, b);
+          let s = E.create(a, b, null, "classic");
           for (let i = 0; i < 20000 && !s.over; i++) {
             let gap = s.e.x - s.p.x,
               r = rnd();
@@ -152,7 +152,7 @@ for (let stage = 0; stage < stages.length; stage++) {
   for (let n = 0; n < 30; n++) {
     let seed = 123 + n * 91;
     const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
-    let s = E.campaignMatch(stage);
+    let s = E.campaignMatch(stage, "classic");
     assert.equal(E.roster[s.p.id].name, "Jordan");
     assert.equal(E.advance(stage, s), stage);
     for (let i = 0; i < 20000 && !s.over; i++) {
@@ -271,7 +271,7 @@ assert.equal(variants.size, 9);
 function playAt120(stage, defend, n) {
   let seed = 123 + n * 91;
   const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
-  const s = E.campaignMatch(stage);
+  const s = E.campaignMatch(stage, "classic");
   for (let frame = 0; !s.over && frame < 10000; frame++) {
     const gap = s.e.x - s.p.x,
       rr = rnd(),
@@ -300,3 +300,33 @@ console.log("120 Hz campaign wins per 30, intermittent guard vs timed guard", ru
 assert.ok(runs[1].every((x) => x > 0));
 assert.ok(runs[1].at(-1) > runs[0].at(-1));
 assert.ok(runs[0][0] > runs[0].at(-1));
+
+// Spaced taps simulate a player who needs time to alternate between buttons.
+function tapMatch(level, stage, n) {
+  let seed = 123 + n * 91;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const s = stage < 0 ? E.create(n % 9, (n + 1) % 9, null, level) : E.campaignMatch(stage, level);
+  let next = 0.55;
+  for (let i = 0; i < 40000 && !s.over; i++) {
+    const gap = s.e.x - s.p.x;
+    let move = null;
+    if (s.elapsed >= next && gap < 215) {
+      next = s.elapsed + 0.85 * (0.75 + 0.5 * rnd());
+      move = s.p.meter >= 60 && rnd() < 0.55 ? "special" : rnd() < 0.5 ? "quick" : "heavy";
+    }
+    E.tick(s, 1 / 120, { dir: gap > 143 ? 1 : 0, move }, rnd);
+  }
+  assert.ok(s.over);
+  return Number(s.p.wins > s.e.wins);
+}
+assert.equal(E.create(0, 1).level, "easy");
+assert.equal(E.campaignMatch(0).level, "easy");
+const scores = Object.keys(E.levels).map((level) =>
+  [-1, 0, 3, 5, 7].map((stage) =>
+    Array.from({ length: 24 }, (_, n) => tapMatch(level, stage, n)).reduce((a, b) => a + b),
+  ),
+);
+console.log("Spaced tap wins per 24 (Free Play, Angus, Adam, Jason, Christien)", scores);
+const totals = scores.map((r) => r.reduce((a, b) => a + b));
+assert.ok(totals[0] > totals[1] && totals[1] > totals[2]);
+assert.ok(scores[0][0] >= 15 && scores[0][4] > 0 && scores[0][4] < 24);
