@@ -1,0 +1,6 @@
+import { chromium } from "playwright";
+import { spawn } from "node:child_process";
+import { mkdir, writeFile } from "node:fs/promises";
+const server=spawn("python3",["-m","http.server","8091"],{stdio:"ignore"});
+let browser;
+try{await new Promise(r=>setTimeout(r,1000));browser=await chromium.launch({headless:true,args:["--enable-unsafe-swiftshader","--use-angle=swiftshader"]});const page=await browser.newPage({viewport:{width:1440,height:810}});page.on("pageerror",e=>console.error("Stage render:",e.message));await page.goto("http://127.0.0.1:8091/stage-bake.html");await page.waitForFunction(()=>window.officeRenderReady===true,{},{timeout:30000});await mkdir("stages",{recursive:true});for(let i=0;i<7;i++){const data=await page.evaluate(i=>window.renderOffice(i),i);if(!data.startsWith("data:image/webp")||data.length<20000)throw Error("Invalid render "+i);await writeFile("stages/"+i+".webp",Buffer.from(data.split(",")[1],"base64"));console.log("Baked office stage",i,data.length);}await page.close();}finally{if(browser)await browser.close();server.kill();}

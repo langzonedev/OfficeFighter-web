@@ -1,6 +1,6 @@
 /* Original illustrated fighters and late-shift office arena. No third-party assets. */
 const Art=(()=>{
-const ink="#161522",styles=[
+const ink="#20212d",styles=[
 ["#f6be62","#e5e0c8","#8b9aa2","#35424c","shirt"],["#a1e6ac","#72917c","#354c47","#404149","flannel"],["#ff794c","#dd523d","#782b32","#324959","polo"],["#b9cbe7","#a9bfcf","#5b7086","#343e50","knit"],["#74d8ff","#467d9a","#263f58","#454a53","polo"],["#edc16e","#65758c","#354456","#303b4c","blazer"],["#a9e1ff","#90b8c8","#4c7188","#3d4650","polo"],["#d8c9a1","#a0a8b0","#59636e","#414751","shirt"]];
 function shape(c,d,fill,stroke=ink,w=2.1){let p=new Path2D(d);if(fill){c.fillStyle=fill;c.fill(p)}if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.lineJoin="round";c.lineCap="round";c.stroke(p)}}
 function ln(c,d,stroke,w=2){shape(c,d,null,stroke,w)}
@@ -10,15 +10,21 @@ function rect(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
 function limb(c,pts,base,shadow,width){let d="M "+pts.map(p=>p.join(" ")).join(" L ");ln(c,d,ink,width+5);ln(c,d,shadow,width);ln(c,d,base,width*.65)}
 function hand(c,x,y,angle,skin,shadow,open){c.save();c.translate(x,y);c.rotate(angle);shape(c,open?"M -8 -8 L 1 -11 L 6 -20 Q 10 -22 11 -17 L 9 -8 L 17 -19 Q 22 -20 20 -14 L 14 -5 L 24 -13 Q 28 -11 24 -7 L 18 -1 L 25 -5 Q 29 -3 24 2 L 12 11 Q 3 13 -7 7 Z":"M -8 -7 Q 0 -13 8 -10 L 14 -5 Q 18 -1 12 6 L 6 10 L -7 7 Z",skin);ln(c,open?"M 1 -3 Q 8 0 8 6":"M 3 -7 L 11 -4 M 3 -2 L 13 0",shadow,1.4);c.restore()}
 function person(c,r,x,y,scale,face,f,t,portrait=false){
- let i=E.roster.indexOf(r),[accent,cloth,sh,pants,fit]=styles[i],b=r.body,skin=r.skin,ss=["#a96650","#9f6351","#a96b55","#aa725b","#b27b60","#99654c","#b0795f","#996b56"][i],h=r.hair,a=f?.action,m=a?E.moves[a.move]:null,gesture=a?Math.sin(Math.min(1,a.t/m.wind)*Math.PI/2)*(a.hit?Math.max(0,1-(a.t-m.wind)/m.recover):1):0,block=f?.block,walk=f?.walk?Math.sin(t*12)*15:0,bob=portrait?0:Math.sin(t*4)*1.8,heavy=r.build==="heavy",athletic=r.build==="athletic",slim=r.build==="runner",fitBody=r.build==="fit",upper=athletic?1.16:heavy?1.08:fitBody?1.13:slim?1.01:1,waist=heavy?1.18:athletic?.82:fitBody?.83:slim?.80:1,arm=athletic?1.23:heavy?1.12:fitBody?1.05:slim?.84:1; 
- c.save();c.translate(x,y);c.scale(scale*face,scale*(portrait?1:(r.height||1)));if(!portrait)el(c,0,2,48*b,8,"#10121b70");c.translate(f?.stun?-9:gesture*9,bob);c.rotate(f?.stun?-.055:gesture*.035);
- if(!portrait){for(let side of [-1,1]){let k=side*walk,hip=side*17*b,foot=side*22*b+k;shape(c,"M "+(hip-15)+" -109 L "+(hip+16)+" -108 L "+(foot+14)+" -54 L "+(foot+10)+" -10 L "+(foot-12)+" -9 L "+(foot-16)+" -54 Z",pants);shape(c,"M "+hip+" -104 L "+(foot+9)+" -55 L "+(foot+8)+" -14 L "+(foot-1)+" -14 L "+(foot-3)+" -53 Z","#20253677",null);ln(c,"M "+(hip-8)+" -91 L "+(foot-9)+" -54 L "+(foot-5)+" -37","#b9c7cd35",2);shape(c,"M "+(foot-12)+" -13 L "+(foot+10)+" -13 L "+(foot+23)+" -4 Q "+(foot+27)+" 1 "+(foot+18)+" 2 L "+(foot-16)+" 2 Z",i===2?"#e5ded1":"#292630");ln(c,"M "+(foot-13)+" 0 L "+(foot+21)+" 0",i===2?"#8c9b9b":"#757078",2)}}
+ let i=E.roster.indexOf(r),[accent,cloth,sh,pants,fit]=styles[i],b=r.body,skin=r.skin,ss=["#a96650","#9f6351","#a96b55","#aa725b","#b27b60","#99654c","#b0795f","#996b56"][i],h=r.hair,a=f?.action,m=a?E.moves[a.move]:null,gesture=a?Math.sin(Math.min(1,a.t/m.wind)*Math.PI/2)*(a.hit?Math.max(0,1-(a.t-m.wind)/m.recover):1):0,block=f?.block,walk=f?.walk?Math.sin(f.stride||t*12)*Math.min(1,Math.abs(f.walk))*19:0,bob=portrait?0:f?.dash?-4:f?.walk?Math.abs(Math.sin((f.stride||t*12)*.5))*3:Math.sin(t*4)*1.8,heavy=r.build==="heavy",athletic=r.build==="athletic",slim=r.build==="runner",fitBody=r.build==="fit",upper=athletic?1.16:heavy?1.08:fitBody?1.13:slim?1.01:1,waist=heavy?1.18:athletic?.82:fitBody?.83:slim?.80:1,arm=athletic?1.23:heavy?1.12:fitBody?1.05:slim?.84:1; 
+ c.save();c.translate(x,y);c.scale(scale*face,scale*(portrait?1:(r.height||1)));if(!portrait)el(c,0,2,48*b,8,"#10121b70");c.translate(f?.stun?-12:gesture*(a?.move==="heavy"?18:10),bob);c.rotate(f?.stun?-.095:f?.dash?.10:a?.move==="heavy"?gesture*.07:gesture*.035);if(!portrait&&f?.block)c.translate(0,5);
+ if(!portrait){for(let side of [-1,1]){let phase=(f?.stride||0)+ (side===1?0:Math.PI),moving=Math.min(1,Math.abs(f?.walk||0)),lift=Math.max(0,Math.sin(phase))*13*moving,k=side*walk,hip=side*17*b,foot=side*22*b+k,knee=hip+(foot-hip)*.55+(moving?Math.cos(phase)*7:side*3)+(f?.block?3:0),ky=-55-lift*.42,fy=-10-lift;let wide=13*b;
+ shape(c,"M "+(hip-wide)+" -111 L "+(hip+wide)+" -111 Q "+(knee+wide+1)+" "+(ky-14)+" "+(knee+wide)+" "+ky+" L "+(foot+wide*.76)+" "+fy+" L "+(foot-wide*.8)+" "+fy+" Q "+(knee-wide)+" "+(ky+11)+" "+(knee-wide)+" "+ky+" Z",gr(c,hip-15,-110,foot+10,fy,pants,"#192331"));
+ shape(c,"M "+hip+" -105 Q "+(knee+6)+" "+(ky-8)+" "+(knee+5)+" "+ky+" L "+(foot+5)+" "+(fy-1)+" L "+(foot-2)+" "+(fy-1)+" L "+(knee-2)+" "+ky+" Z","#121c2b66",null);
+ ln(c,"M "+(hip-6)+" -98 Q "+(knee-8)+" "+(ky-7)+" "+(knee-6)+" "+ky+" L "+(foot-5)+" "+(fy-9),"#dae3dd42",1.5);
+ shape(c,"M "+(foot-13)+" "+(fy-4)+" L "+(foot+10)+" "+(fy-3)+" L "+(foot+24)+" "+(fy+6)+" Q "+(foot+29)+" "+(fy+11)+" "+(foot+17)+" "+(fy+12)+" L "+(foot-15)+" "+(fy+12)+" Z",i===2?"#e5ded1":"#292630");
+ ln(c,"M "+(foot-13)+" "+(fy+10)+" L "+(foot+21)+" "+(fy+10),i===2?"#8c9b9b":"#757078",2);ln(c,"M "+(foot+4)+" "+(fy+1)+" L "+(foot+14)+" "+(fy+4),"#cfdbdb77",1.1);
+ }}
  // Back arm, broad torso, individually cut garments.
  let back=[[-35*b*upper,-181],[-49*b*upper,-148+(block?-13:0)],[-24*b+(block?20:0),-157-(block?27:0)]];
  limb(c,back.slice(0,2),cloth,sh,25*arm);limb(c,back.slice(1),fit==="suit"||fit==="blazer"||fit==="knit"?cloth:skin,fit==="suit"||fit==="blazer"||fit==="knit"?sh:ss,16*arm);hand(c,...back[2],-.8,skin,ss,!!block);
  
  c.save();c.scale(b,1);
- shape(c,"M -15 -207 Q "+(-33*upper)+" -201 "+(-44*upper)+" -189 L "+(-49*upper)+" -167 L "+(-35*upper)+" -148 Q "+(-39*waist)+" -124 "+(-31*waist)+" -105 Q 0 "+(heavy?-91:-98)+" "+(33*waist)+" -105 L "+(38*waist)+" -149 L "+(49*upper)+" -171 Q "+(48*upper)+" -191 "+(32*upper)+" -199 L 15 -207 Z",gr(c,-50,-203,48,-103,cloth,sh));
+ shape(c,"M -15 -207 Q "+(-33*upper)+" -201 "+(-44*upper)+" -189 L "+(-49*upper)+" -167 L "+(-35*upper)+" -148 Q "+(-39*waist)+" -124 "+(-31*waist)+" -105 Q 0 "+(heavy?-91:-98)+" "+(33*waist)+" -105 L "+(38*waist)+" -149 L "+(49*upper)+" -171 Q "+(48*upper)+" -191 "+(32*upper)+" -199 L 15 -207 Z",gr(c,-55,-210,54,-103,cloth,sh));
  if(heavy){shape(c,"M -30 -153 Q 0 -142 31 -154 Q 37 -129 31 -113 Q 0 -101 -32 -113 Z","#ffffff13",null);ln(c,"M -26 -118 Q 0 -110 27 -119",sh,2.1)}
  if(athletic){shape(c,"M -48 -186 Q -31 -199 -15 -194 L -9 -179 Q -30 -164 -46 -177 Z","#ffffff32",null);shape(c,"M 14 -195 Q 35 -197 48 -180 L 30 -166 L 9 -180 Z","#ffffff24",null);ln(c,"M -31 -161 Q -15 -170 -2 -159 M 4 -159 Q 18 -169 32 -159",sh,2.2)}
  shape(c,"M -42 -186 L -29 -170 L -23 -144 L -29 -115 L -17 -103 L -33 -105 Q -39 -128 -35 -148 L -49 -167 Z",sh,null);
@@ -31,7 +37,7 @@ function person(c,r,x,y,scale,face,f,t,portrait=false){
  if(fit!=="knit"){ln(c,"M -31 -105 Q 0 -100 33 -105","#242331",6);rect(c,-5,-108,10,6,"#b8ac91")}
  c.restore();
  // Front arm gestures: pointed rebuttal, open-handed argument or guard.
- let shoulder=[35*b*upper,-181],elbow=[46*b*upper+gesture*12,-147-(block?19:gesture*10)],handpos=[30*b+gesture*(a?.move==="special"?57:39)+(block?4:0),-164-(block?31:gesture*17)];
+ let shoulder=[35*b*upper,-181],elbow=[46*b*upper+gesture*(a?.move==="heavy"?24:12),-147-(block?19:gesture*(a?.move==="special"?28:10))],handpos=[30*b+gesture*(a?.move==="special"?73:a?.move==="heavy"?58:42)+(block?4:0),-164-(block?31:gesture*(a?.move==="special"?48:a?.move==="heavy"?12:19))];
  limb(c,[shoulder,elbow],cloth,sh,27*arm);let long=fit==="suit"||fit==="blazer"||fit==="knit";limb(c,[elbow,handpos],long?cloth:skin,long?sh:ss,17*arm);if(athletic&&!long){ln(c,"M "+(elbow[0]-3)+" "+(elbow[1]+4)+" Q "+(elbow[0]-13)+" "+(elbow[1]-12)+" "+(handpos[0]+4)+" "+(handpos[1]+3),"#ffe0bd66",2)}if(long)ln(c,"M "+(handpos[0]-5)+" "+(handpos[1]+6)+" L "+(handpos[0]+5)+" "+(handpos[1]-7),"#eee3d7",3);
  hand(c,...handpos,Math.atan2(handpos[1]-elbow[1],handpos[0]-elbow[0]),skin,ss,!!(gesture>.35||block));
  // Sculpted three-quarter head, asymmetric jaw and individually drawn hair.
@@ -62,6 +68,7 @@ function person(c,r,x,y,scale,face,f,t,portrait=false){
 
  c.restore(); // face
  // hand-painted rim highlights
+ if(!portrait&&f?.block){ln(c,"M -40 -183 Q -48 -163 -31 -145","#b1d9ed88",2)}
  ln(c,"M "+(-40*b)+" -189 Q "+(-28*b)+" -199 "+(-16*b)+" -202",accent+"aa",2);ln(c,"M "+(36*b)+" -178 L "+(43*b)+" -163","#f9dbb366",2);c.restore();
 }
 function portrait(c,r,w,h,face=1){let i=E.roster.indexOf(r),a=styles[i][0];rect(c,0,0,w,h,gr(c,0,0,w,h,"#2a263c","#111423"));shape(c,"M 0 "+h*.72+" L "+w*.75+" 0 L "+w+" 0 L "+w*.2+" "+h+" Z",a+"32",null);for(let j=-h;j<w;j+=18)ln(c,"M "+j+" "+h+" L "+(j+h)+" 0",a+"17",1);el(c,w*.5,h*.37,w*.32,h*.29,a+"24");c.save();c.beginPath();c.rect(0,0,w,h);c.clip();let sc=h/174;person(c,r,w*.49,h+105*sc,sc,face,null,0,true);c.restore();rect(c,0,h-23,w,23,gr(c,0,h-23,0,h,"#14132300","#141323e0"))}

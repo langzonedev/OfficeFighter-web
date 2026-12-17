@@ -1,6 +1,6 @@
 # Office Fighter
 
-**0.6.1 — standalone human-playtest candidate**
+**0.7 — standalone human-playtest candidate**
 
 [Play on GitHub Pages](https://langzonedev.github.io/OfficeFighter-web/) (requires Pages deployment to be active).
 
@@ -24,3 +24,6 @@ Six team-inspired fighters only. Jason has a runner-lean frame, neatly trimmed b
 
 ## 0.6 career campaign
 Start as Jordan, a young intern. Seven sequential best-of-three debates: Angus, Daniel, Greg, Adam, Jason (Systems Manager), Matt (Principal Engineer), Christien (Discipline Manager). CPU defence, response speed and damage increase. Career progress saves locally after each win; losses retry the current chapter. Free play remains available for all eight fighters. Matt's appearance is provisional; Jordan is a stylised clean-cut young heavy-set character. No online accounts or Arcade integration.
+
+## 0.7 Championship presentation and combat
+Seven original 3D office sets, baked into WebP plates at build time. Original articulated character animation, camera tracking, 120Hz simulation, responsive acceleration, dash (Q/Shift), timed guard/parry (Space), guard break, confirmed-hit chains (J→K→L), knockback and hit-stop, signature cut-ins and layered synthesized audio. Build: `npm install --no-save --no-package-lock playwright@1.56.1 three@0.187.0`, `npx playwright install chromium`, `node bake-stages.mjs`, `node test.js`, `node browser-test.cjs`. Pages packages static files plus stage renders; browser does not require WebGL. Existing career saves preserved. Direct HTML/local server fallback uses the original art if stage images are absent. All characters and campaign order retained. No Arcade integration.
