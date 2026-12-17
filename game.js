@@ -1,9 +1,15 @@
-(() => {
+(async () => {
   "use strict";
   const $ = (id) => document.getElementById(id),
     cv = $("screen"),
     g = cv.getContext("2d"),
     R = E.roster;
+  await Promise.all([
+    SpriteArt.ready,
+    OfficeStage.ready,
+    document.fonts.load('12px "Arcade"'),
+    document.querySelector("h1 img").decode(),
+  ]);
   let pick = 0,
     s = null,
     paused = false,
@@ -98,13 +104,7 @@
     viewH = ph;
     cropTop = Math.max(0, (540 - viewH) * 0.78);
   }
-  const artPortraits = R.map((r) => {
-    const c = document.createElement("canvas");
-    c.width = 480;
-    c.height = 460;
-    SpriteArt.portrait(c.getContext("2d"), r, c.width, c.height);
-    return c;
-  });
+  const artPortraits = SpriteArt.portraits;
   function bubble(c, f, x, y) {
     if (f.lineTime <= 0) return;
     const text = f.line;
@@ -161,17 +161,17 @@
   }
   function captionFx(c, txt, x, y, size, fill) {
     c.textAlign = "center";
-    c.font = "italic 950 " + size + "px system-ui";
+    c.font = Math.floor(size * 0.66) + "px Arcade, monospace";
     c.lineJoin = "round";
     c.lineWidth = 5;
     c.strokeStyle = "#101322";
-    c.strokeText(txt, x, y);
+    c.strokeText(txt, x, y, 800);
     c.fillStyle = fill;
-    c.fillText(txt, x, y);
+    c.fillText(txt, x, y, 800);
   }
   function shadow(f, floor = 475) {
     let yy = floor + 2,
-      w = 76 * R[f.id].body;
+      w = 121 * R[f.id].body;
     let v = g.createRadialGradient(f.x, yy, 2, f.x, yy, w);
     v.addColorStop(0, "#11121db0");
     v.addColorStop(1, "#11121d00");
@@ -195,26 +195,29 @@
       heavy = a.move === "heavy";
     const hue = big
       ? ["#ff7330", "#b586ff", "#ff4058", "#48ffe4", "#ffb900", "#9894ff", "#2fd6ff", "#ff6a91"][f.id]
-      : f === s.p
+      : face === 1
         ? "#ffbe29"
         : "#34fff1";
-    const reach = Math.min(range, Math.abs(other.x - f.x)),
-      start = Math.min(reach * 0.47, 58 * scale);
-    const u = Math.max(0, (charge - (big ? 0.42 : 0.62)) / (big ? 0.58 : 0.38));
-    const end = start + (reach - start - 15 * scale) * u;
-    const y = floor - 195 * scale * R[f.id].height;
-    const target = floor - 181 * scale * R[other.id].height;
+    const reach = Math.min(range * 0.64 + 143 * scale, Math.abs(other.x - f.x)),
+      start = Math.min(reach * 0.54, 105 * scale);
+    const release = big ? 0.75 : 0.8;
+    const u = Math.max(0, (charge - release) / (1 - release));
+    const end = start + (reach - start - 43 * scale) * u;
+    const y = floor - (big ? 190 : 212) * scale * R[f.id].height;
+    const target = floor - (big ? 190 : 212) * scale * R[other.id].height;
     g.save();
     g.translate(f.x, y);
     g.scale(face, 1);
     g.globalAlpha = 1 - tail / 0.13;
     if (big) {
-      const glow = g.createRadialGradient(start, 0, 1, start, 0, 75);
+      const glowX = charge < release ? -50 * scale : start,
+        glowY = charge < release ? 65 * scale : 0;
+      const glow = g.createRadialGradient(glowX, glowY, 1, glowX, glowY, 75);
       glow.addColorStop(0, "#fffde0");
       glow.addColorStop(0.34, hue + "ac");
       glow.addColorStop(1, hue + "00");
       g.fillStyle = glow;
-      g.fillRect(start - 75, -75, 150, 150);
+      g.fillRect(glowX - 75, glowY - 75, 150, 150);
     }
     if (u > 0) {
       let dy = (target - y) * u;
@@ -265,8 +268,8 @@
       big = e.type === "special";
     const sign = e.who === "p" ? 1 : -1,
       def = e.type === "parry" ? s[e.who] : sign === 1 ? s.e : s.p;
-    const x = e.x - (e.type === "parry" ? -sign : sign) * 22 * scale,
-      y = floor - 181 * scale * R[def.id].height;
+    const x = e.x - (e.type === "parry" ? -sign : sign) * 43 * scale,
+      y = floor - (big ? 190 : 212) * scale * R[def.id].height;
     const blue = e.type === "block" || e.type === "parry",
       col = blue ? "#7dfaff" : big ? "#ffdf37" : "#ff9541";
     g.save();
@@ -329,34 +332,27 @@
     g.clearRect(0, 0, 960, viewH);
     g.translate(0, -cropTop);
     let id = OfficeStage.idFor(s, matchStage);
-    let gap = s.e.x - s.p.x,
-      mid = (s.p.x + s.e.x) / 2;
-    let portraitMode = innerWidth < innerHeight && innerWidth < 700;
-    let safeEdges = Math.min(s.p.x, 960 - s.e.x);
-    let targetZoom =
-      1 +
-      Math.max(0, Math.min(viewH < 420 ? 0.045 : 0.075, (390 - gap) * 0.0002)) *
-        Math.max(0, Math.min(1, (safeEdges - 95) / 100));
-    let floorY = cropTop + viewH - (viewH < 420 ? 39 : portraitMode ? 83 : 47);
-    if (portraitMode) targetZoom = Math.min(2.12, 960 / (gap + 164));
-    let targetX = Math.max(480 / targetZoom, Math.min(960 - 480 / targetZoom, mid));
-    camZoom += (targetZoom - camZoom) * Math.min(1, dt * 7);
-    camX += (targetX - camX) * Math.min(1, dt * 7);
-    if (portraitMode) {
-      camZoom = Math.min(targetZoom, dt ? camZoom : targetZoom);
-      let edge = 480 / camZoom;
-      camX = Math.max(
-        edge,
-        Math.min(960 - edge, Math.max(s.e.x + 74 - edge, Math.min(s.p.x - 74 + edge, dt ? camX : mid))),
-      );
-    }
-    let recoil = shake > 0 ? Math.sin(s.elapsed * 92) * shake : 0;
-    // Fit the tallest complete frame below the actual DOM HUD, including phone browser layout.
+    // Project the same simulation onto wider sprite stances and protect both screen edges.
+    const portraitMode = innerWidth < innerHeight && innerWidth <= 700;
     const cr = cv.getBoundingClientRect(),
-      hr = $("hud").getBoundingClientRect(),
-      hudBottom = cr.height ? Math.max(0, ((hr.bottom - cr.top) * viewH) / cr.height) : 88;
-    let room = Math.max(90, floorY - cropTop - hudBottom - 11),
-      actorScale = Math.max(0.43, Math.min(portraitMode ? 1.04 : 1.15, room / (355 * camZoom)));
+      hr = $("hud").getBoundingClientRect();
+    const hudBottom = cr.height ? Math.max(0, ((hr.bottom - cr.top) * viewH) / cr.height) : 88;
+    const floorY = cropTop + viewH - (viewH < 420 ? 39 : portraitMode ? 83 : 47);
+    const room = floorY - cropTop - hudBottom - 8;
+    const size = Math.min(portraitMode ? 1.06 : 1.24, room / 354);
+    const gap = s.e.x - s.p.x;
+    const distance = Math.min(960 - 282 * size, gap * 0.64 + 143 * size);
+    const margin = distance / 2 + 141 * size;
+    const mid = Math.min(960 - margin, Math.max(margin, (s.p.x + s.e.x) / 2));
+    const targetZoom = portraitMode ? Math.min(1.91, 960 / (distance + 282 * size)) : 1;
+    camZoom = dt ? Math.min(targetZoom, camZoom + (targetZoom - camZoom) * Math.min(1, dt * 7)) : targetZoom;
+    const edge = 480 / camZoom;
+    camX = Math.max(edge, Math.min(960 - edge, mid));
+    const recoil = shake > 0 ? Math.sin(s.elapsed * 92) * shake : 0;
+    const actorScale = Math.min(size, room / (354 * camZoom));
+    const player = { ...s.p, x: mid - distance / 2 },
+      cpu = { ...s.e, x: mid + distance / 2 };
+    g.imageSmoothingEnabled = false;
     g.save();
     g.translate(480 + recoil, floorY);
     g.scale(camZoom, camZoom);
@@ -365,24 +361,34 @@
       const h = Math.max(540, viewH / camZoom + 75);
       g.drawImage(OfficeStage.paint(id), 0, floorY - h + 55, 960, h);
     } else OfficeStage.draw(g, s, matchStage, Math.max(540, viewH));
-    shadow(s.p, floorY);
-    shadow(s.e, floorY);
-    let visual = [];
-    for (let [f, face] of [
-      [s.p, 1],
-      [s.e, -1],
-    ]) {
-      let pose =
+    g.fillStyle = "#09072938";
+    g.fillRect(0, 0, 960, Math.max(viewH, 540));
+    shadow(player, floorY);
+    shadow(cpu, floorY);
+    const visual = [];
+    // Draw the attacking arm in front of the opponent.
+    const actors = [
+      [player, 1],
+      [cpu, -1],
+    ];
+    if (player.action) actors.reverse();
+    for (const [f, face] of actors) {
+      const won = s[s.winner]?.id === f.id;
+      const pose =
         s.phase === "result"
-          ? { victory: s[s.winner] === f, defeated: s.winner !== "draw" && s[s.winner] !== f }
+          ? { victory: won, defeated: s.winner !== "draw" && !won, resultAge: 2.6 - s.wait }
           : f;
-      let bounds = qa && SpriteArt.bounds(R[f.id], pose, s.elapsed);
-      if (bounds)
+      if (qa) {
+        const bounds = SpriteArt.bounds(R[f.id], pose, s.elapsed);
+        const x = 480 + (f.x - camX) * camZoom;
         visual.push({
           name: R[f.id].name,
           top: floorY - cropTop + bounds.top * actorScale * camZoom,
           bottom: floorY - cropTop + bounds.bottom * actorScale * camZoom,
+          left: x + (face > 0 ? bounds.left : -bounds.right) * actorScale * camZoom,
+          right: x + (face > 0 ? bounds.right : -bounds.left) * actorScale * camZoom,
         });
+      }
       if (f.dash > 0) {
         for (let j = 3; j >= 1; j--) {
           g.globalAlpha = 0.065 * (4 - j);
@@ -396,8 +402,8 @@
         g.lineWidth = f.guardTime > 0 ? 4 : 2;
         g.beginPath();
         g.ellipse(
-          f.x + face * 38 * actorScale,
-          floorY - 155 * actorScale,
+          f.x + face * 78 * actorScale,
+          floorY - 190 * actorScale,
           29 * actorScale,
           57 * actorScale,
           (face === 1 ? 0 : Math.PI) + face * 0.16,
@@ -407,9 +413,13 @@
         g.stroke();
       }
     }
-    argument(s.p, s.e, 1, floorY, actorScale);
-    argument(s.e, s.p, -1, floorY, actorScale);
-    for (const e of fx) impact(e, floorY, actorScale);
+    argument(player, cpu, 1, floorY, actorScale);
+    argument(cpu, player, -1, floorY, actorScale);
+    for (const e of fx) {
+      const near = e.type === "parry" || e.type === "dash" ? e.who === "p" : e.who === "e";
+      const delta = near ? player.x - s.p.x : cpu.x - s.e.x;
+      impact({ ...e, x: e.x + delta }, floorY, actorScale);
+    }
     g.restore();
     // Screen-space speech remains readable when the camera tracks.
     let quoteY = cropTop + viewH - (portraitMode ? 65 : 32);
@@ -441,7 +451,7 @@
         "#100e2ef0",
         "#ffcf54",
       );
-      g.drawImage(artPortraits[cutIn.id], 0, 0, 70, 61);
+      g.drawImage(artPortraits[cutIn.id], 0, 35, 384, 345, 0, 0, 70, 61);
       g.scale(left ? 1 : -1, 1);
       g.font = "italic 1000 26px system-ui";
       g.textAlign = left ? "left" : "right";
@@ -693,10 +703,10 @@
     if (r.name === "Christien") b.classList.add("boss");
     b.setAttribute("aria-pressed", "false");
     let c = document.createElement("canvas");
-    c.width = 480;
-    c.height = 460;
-    SpriteArt.portrait(c.getContext("2d"), r, 480, 460);
-    b.style.setProperty("--accent", SpriteArt.accents[i]);
+    c.width = 384;
+    c.height = 512;
+    SpriteArt.portrait(c.getContext("2d"), r, 384, 512);
+
     let n = document.createElement("strong"),
       d = document.createElement("small");
     n.textContent = r.name;
@@ -762,7 +772,11 @@
         el.onclick = () => startCareer(i);
         el.title = i < careerIndex ? "Replay " + R[c.opponent].name : "Start " + R[c.opponent].name;
       }
-      el.append(meta, name);
+      const mug = document.createElement("canvas");
+      mug.width = 120;
+      mug.height = 160;
+      SpriteArt.portrait(mug.getContext("2d"), R[c.opponent], 120, 160, -1);
+      el.append(mug, meta, name);
       el.setAttribute(
         "aria-label",
         R[c.opponent].name + " " + (i < careerIndex ? "cleared" : i === careerIndex ? "next" : "locked"),
@@ -837,6 +851,13 @@
     $("back").textContent = matchStage === null ? "← ROSTER" : "← CAREER";
     $("stage").textContent =
       "TOPIC: " + (s.topic === "PROCRASTINATION" ? "WHAT IS PROCRASTINATION?" : s.topic);
+    for (const [id, f, face] of [
+      ["faceP", s.p, 1],
+      ["faceE", s.e, -1],
+    ]) {
+      const c = $(id);
+      SpriteArt.portrait(c.getContext("2d"), R[f.id], c.width, c.height, face);
+    }
     hud();
     draw();
     window.scrollTo(0, 0);
@@ -980,17 +1001,12 @@
   const sky = $("skyline");
   sky.width = 960;
   sky.height = 540;
-  sky.getContext("2d").drawImage(OfficeStage.paint(0), 0, 0, 960, 540);
+  sky.getContext("2d").drawImage(OfficeStage.paint(7), 0, 0, 960, 540);
   setMode("career");
-  function refreshArtwork() {
-    R.forEach((r, i) => {
-      const cv = document.querySelectorAll(".card canvas")[i];
-      if (cv) SpriteArt.portrait(cv.getContext("2d"), r, cv.width, cv.height);
-      SpriteArt.portrait(artPortraits[i].getContext("2d"), r, artPortraits[i].width, artPortraits[i].height);
-    });
-    if (mode === "career") renderCareer();
-    else preview();
-  }
-  SpriteArt.ready.then(refreshArtwork).catch(() => {});
+  $("loading").hidden = true;
+  $("app").hidden = false;
   requestAnimationFrame(frame);
-})();
+})().catch((error) => {
+  console.error(error);
+  document.getElementById("loading").textContent = "Artwork could not load. Refresh to retry.";
+});

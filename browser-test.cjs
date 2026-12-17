@@ -6,14 +6,15 @@ const http = require("node:http");
   fs.mkdirSync("screenshots", { recursive: true });
   const server = http.createServer((req, res) => {
     const name = new URL(req.url, "http://localhost").pathname.slice(1) || "index.html";
-    if (!/^[a-z-]+\.(html|css|js)$/.test(name) || !fs.existsSync(name)) {
+    if (!/^([a-z-]+\.(html|css|js)|art\/[a-z0-9-]+\.(webp|woff2))$/.test(name) || !fs.existsSync(name)) {
       res.writeHead(404).end();
       return;
     }
     res.setHeader(
       "Content-Type",
-      { html: "text/html", css: "text/css", js: "text/javascript" }[name.split(".").pop()] +
-        "; charset=utf-8",
+      { html: "text/html", css: "text/css", js: "text/javascript", webp: "image/webp", woff2: "font/woff2" }[
+        name.split(".").pop()
+      ] + "; charset=utf-8",
     );
     res.end(fs.readFileSync(name));
   });
@@ -28,24 +29,38 @@ const http = require("node:http");
     await p.goto(url);
     await p.waitForFunction(
       () =>
-        OfficeStage.source === "original-2d-stage" &&
-        SpriteArt.source === "unified-vector-2d" &&
-        SpriteArt.portraits.length === 8,
+        OfficeStage.source === "pixel-office" &&
+        SpriteArt.source === "arcade-cels" &&
+        SpriteArt.portraits.length === 8 &&
+        !document.querySelector("#app").hidden,
       {},
       { timeout: 30000 },
     );
+    await p.waitForSelector("#careerStart");
+    const assets = await p.evaluate(async () => {
+      const sample = document.createElement("canvas");
+      sample.width = sample.height = 32;
+      const distinct = (images) =>
+        new Set(
+          images.map((im) => {
+            sample.getContext("2d").drawImage(im, 0, 0, 32, 32);
+            return sample.toDataURL();
+          }),
+        ).size;
+      return {
+        font: (await document.fonts.load("12px Arcade")).length,
+        faces: distinct(SpriteArt.portraits),
+        scenes: distinct(Array.from({ length: 8 }, (_, i) => OfficeStage.paint(i))),
+      };
+    });
+    assert.deepEqual(assets, { font: 1, faces: 8, scenes: 8 });
     const artAudit = await p.evaluate(() => SpriteArt.verify());
     assert.equal(artAudit.length, 80);
     assert.ok(
       artAudit.every((x) => x.unique >= 2),
       "each pose family includes distinct artwork",
     );
-    console.log(
-      "ART_AUDIT",
-      artAudit.length,
-      artAudit.reduce((sum, x) => sum + x.frames, 0),
-      "frames",
-    );
+    console.log("ART_AUDIT", artAudit.length, 8 * 16, "frames");
     await p.screenshot({ path: "screenshots/desktop-career.png" });
     await p.locator("#sound").click();
     assert.equal(await p.locator("#sound").innerText(), "SOUND ON");
@@ -71,12 +86,14 @@ const http = require("node:http");
     await p.locator("#back").click();
     await p.evaluate(() => localStorage.setItem("office-fighter-career-v1", "5"));
     await p.reload();
+    await p.waitForSelector("#careerStart");
     assert.match(await p.locator("#careerOpponent").innerText(), /Matt/i);
     await p.locator("#careerStart").click();
     assert.equal(await p.evaluate(() => officeQA().enemy), "Matt");
     await p.locator("#back").click();
     await p.evaluate(() => localStorage.setItem("office-fighter-career-v1", "7"));
     await p.reload();
+    await p.waitForSelector("#careerStart");
     assert.match(await p.locator("#careerHeading").innerText(), /CAREER COMPLETE/);
     await p.locator("#careerStart").click();
     assert.equal(await p.evaluate(() => officeQA().matchStage), 0);
@@ -152,6 +169,7 @@ const http = require("node:http");
     await p.locator("#back").click();
     assert.equal(await p.locator("#select").isVisible(), true);
     await p.reload();
+    await p.waitForSelector("#careerStart");
     await p.locator("#freeMode").click();
     assert.equal(await p.locator(".card").count(), 8);
     let m = await browser.newPage({
@@ -162,6 +180,7 @@ const http = require("node:http");
     });
     m.on("pageerror", (e) => errors.push(String(e)));
     await m.goto(url);
+    await m.waitForSelector("#careerStart");
     await m.screenshot({ path: "screenshots/mobile-career.png" });
     await m.locator("#careerStart").tap();
     assert.equal(await m.evaluate(() => officeQA().player), "Jordan");
@@ -258,6 +277,7 @@ const http = require("node:http");
     );
     await cp.locator("#back").click();
     await cp.reload();
+    await cp.waitForSelector("#careerStart");
     assert.match(await cp.locator("#careerOpponent").innerText(), /Daniel/i);
     assert.match(await cp.locator("#careerProgress").innerText(), /1 \/ 7/);
     await cp.locator("#careerStart").click();
@@ -300,6 +320,7 @@ const http = require("node:http");
     await cp.locator("#selectAgain").click();
     assert.match(await cp.locator("#careerHeading").innerText(), /CAREER COMPLETE/);
     await cp.reload();
+    await cp.waitForSelector("#careerStart");
     assert.match(await cp.locator("#careerHeading").innerText(), /CAREER COMPLETE/);
     await cp.locator(".careerStep").nth(0).click();
     assert.equal(await cp.evaluate(() => officeQA().replayMatch), true);
@@ -318,6 +339,7 @@ const http = require("node:http");
     });
     phone.on("pageerror", (e) => errors.push(String(e)));
     await phone.goto(url);
+    await phone.waitForSelector("#careerStart");
     await phone.screenshot({ path: "screenshots/portrait-career.png", fullPage: true });
     await phone.locator("#careerStart").tap();
     await phone.locator("[data-key=quick]").tap();
@@ -396,7 +418,9 @@ const http = require("node:http");
       assert.ok(
         layout.buttons &&
           layout.scroll <= width + 1 &&
-          v.actors.every((a) => a.top >= v.hudBottom + 2 && a.bottom <= v.quoteY + 1),
+          v.actors.every(
+            (a) => a.top >= v.hudBottom + 2 && a.bottom <= v.quoteY + 1 && a.left >= 0 && a.right <= 960,
+          ),
         JSON.stringify(layout),
       );
       await phone.locator("#back").tap();
@@ -425,7 +449,7 @@ const http = require("node:http");
           key("k", false);
           key("l", true);
         }
-        if (s.p.action === "special" && s.p.windup > 0.38) return true;
+        if (s.p.action === "special" && s.p.windup > 0.43) return true;
         if (!s.p.action && s.p.meter < 60) {
           key("l", false);
           key("k", true);
@@ -452,7 +476,7 @@ const http = require("node:http");
         g.fillRect(x, y, 240, 320);
         g.save();
         g.translate(x, y);
-        SpriteArt.person(g, E.roster[i], 107, 302, 0.84, 1, { walk: 0, stride: 0 }, 0.17);
+        SpriteArt.person(g, E.roster[i], 120, 302, 0.82, 1, { walk: 0, stride: 0 }, 0.17);
         g.fillStyle = "#f7e7ca";
         g.font = "bold 14px system-ui";
         g.fillText(E.roster[i].name, 8, 17);

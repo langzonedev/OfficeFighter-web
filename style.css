@@ -1,3 +1,8 @@
+@font-face {
+  font-family: Arcade;
+  src: url("art/press-start.woff2") format("woff2");
+  font-display: swap;
+}
 * {
   box-sizing: border-box;
 }
@@ -6,19 +11,19 @@
 }
 :root {
   color-scheme: dark;
-  --gold: #ffcf54;
-  --ice: #65f2ee;
-  --edge: #526995;
-  --navy: #111830;
-  --title: Impact, "Arial Black", system-ui, sans-serif;
+  --gold: #ffe65c;
+  --ice: #60ffff;
+  --edge: #7b8bcb;
+  --navy: #090c24;
+  --pixel: Arcade, monospace;
 }
 body {
   margin: 0;
   min-height: 100dvh;
-  background: #090c20;
-  color: #fff5df;
+  background: #080924;
+  color: #fff8ec;
   font:
-    15px/1.35 system-ui,
+    15px/1.4 system-ui,
     sans-serif;
 }
 #skyline,
@@ -29,19 +34,27 @@ body:before {
   height: 100%;
   z-index: -2;
   object-fit: cover;
+  image-rendering: pixelated;
 }
 body:before {
   content: "";
   z-index: -1;
   background:
-    linear-gradient(#090a27dd, #11153866 38%, #090e27e6 82%, #090c20),
-    repeating-linear-gradient(transparent 0 3px, #100d362b 3px 4px);
+    linear-gradient(#08062d78, #170b3666 38%, #0b0633ad 76%, #070623f0),
+    repeating-linear-gradient(transparent 0 3px, #100d3640 3px 4px);
+}
+#loading {
+  position: fixed;
+  top: 45%;
+  width: 100%;
+  text-align: center;
+  color: var(--gold);
+  font: 12px/2 var(--pixel);
 }
 #app {
   width: min(1180px, 97%);
   margin: auto;
   text-align: center;
-  padding: 0 0 8px;
 }
 button,
 select {
@@ -51,11 +64,10 @@ select {
   color: inherit;
   cursor: pointer;
   touch-action: manipulation;
-  border: 1px solid var(--edge);
-  background: #131b36;
+  border: 2px solid var(--edge);
+  background: #121642;
   padding: 10px 16px;
   letter-spacing: 0.025em;
-  border-radius: 3px;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -66,7 +78,7 @@ button:enabled:hover,
 select:hover,
 button:focus-visible {
   border-color: var(--gold);
-  filter: brightness(1.2);
+  filter: brightness(1.16);
 }
 button:active,
 .held {
@@ -80,11 +92,11 @@ select:focus-visible {
 }
 header,
 .fighthead,
-.careerTitle,
 .modeSwitch,
 .controls,
 .controls > div,
-.guide {
+.guide,
+.careerTitle {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -93,124 +105,90 @@ header,
 header,
 footer,
 .eyebrow,
-.careerTitle span,
-.careerTitle small,
-.tagline,
+.careerTitle,
 #stage,
 .selectBanner {
-  font-size: 12px;
-  letter-spacing: 0.14em;
+  font: 10px/1.5 var(--pixel);
   text-transform: uppercase;
-  font-weight: 900;
   color: var(--gold);
+  text-shadow: 2px 2px #0b0924;
 }
 header {
-  height: 50px;
-}
-body:has(#fight:not([hidden])) #app {
-  padding-bottom: 0;
+  position: absolute;
+  top: 12px;
+  width: inherit;
+  font-size: 10px;
 }
 header button,
 .fighthead button {
-  font-size: 11px;
+  white-space: nowrap;
+  font: 10px/1.4 var(--pixel);
   padding: 8px 12px;
   color: white;
 }
 footer {
-  font-size: 10px;
-  color: #a8b4d7;
-  margin-top: 18px;
+  font-size: 8px;
+  color: #adaad6;
+  margin: 16px 0 0;
+  padding-bottom: 10px;
 }
 #select {
-  width: min(970px, 100%);
+  width: min(1040px, 100%);
   margin: auto;
-  --unit: clamp(56px, 8.5dvh, 95px);
-}
-.arcadeLogo {
-  margin: -0.16em auto 0;
-  font-size: var(--unit);
-  position: relative;
-  isolation: isolate;
-  width: fit-content;
-  pointer-events: none;
-}
-.arcadeLogo:before {
-  content: "";
-  position: absolute;
-  inset: 16% -10% -5%;
-  background: linear-gradient(120deg, #fa4331, #fe941f);
-  z-index: -1;
-  clip-path: polygon(0 45%, 58% 26%, 46% 15%, 100% 0, 81% 49%, 97% 51%, 30% 93%, 40% 75%, 8% 100%, 24% 52%);
+  padding-top: 7px;
 }
 h1 {
-  font: 700 1em/1 var(--title);
-  letter-spacing: 0.04em;
   margin: 0;
-  transform: skew(-14deg) rotate(-3deg);
-  color: #f2faff;
-  -webkit-text-stroke: 0.065em #0c1335;
-  paint-order: stroke fill;
-  text-shadow:
-    0 0.055em #639add,
-    0 0.1em #131935,
-    0.045em 0.14em #0b0d22;
+  line-height: 0;
 }
-h1 span {
-  margin-left: 0.05em;
-  color: #ffdc52;
-  text-shadow:
-    0 0.055em #ff7422,
-    0 0.1em #9c242f,
-    0.045em 0.14em #0b0d22;
-}
-.tagline {
-  font-style: italic;
-  color: white;
-  letter-spacing: 0.34em;
-  margin: 16px auto;
-  font-size: 11px;
-  text-shadow: 1px 2px #111634;
+h1 img {
+  width: auto;
+  height: clamp(76px, 16vh, 170px);
+  max-width: 76vw;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 0 #120e39);
 }
 .modeSwitch {
   justify-content: center;
-  margin: 0 auto 14px;
+  margin: 3px auto 16px;
 }
 .modeSwitch button,
 .primary {
-  transform: skew(-8deg);
-  padding: 12px 24px;
-  font-weight: 1000;
-  box-shadow: 0 4px #0c0b23;
+  font: 12px/1.25 var(--pixel);
+  padding: 13px 20px;
+  background: #141042;
+  border: 2px solid #897fc5;
+  text-shadow: 2px 2px #120b31;
+  box-shadow: 0 3px #060926;
 }
 .modeSwitch button[aria-pressed="true"],
 .primary {
-  color: #19122a;
-  background: linear-gradient(#ffe584, #ffaf26);
-  border-color: #fff194;
+  color: #221037;
+  text-shadow: 1px 1px #fffba0;
+  background: linear-gradient(#fff789, #ffcb23 50%, #ffa316 51%, #ffbd37);
+  border-color: #fff1a4;
   box-shadow:
-    0 4px #dc4e20,
-    0 7px #09091c;
+    0 4px #cc3524,
+    0 7px #13082d;
 }
 .primary {
-  font-size: 18px;
-  min-width: 175px;
-}
-.primary:active {
-  transform: skew(-8deg) translateY(3px);
+  font-size: 16px;
+  padding: 15px 22px;
 }
 .careerTitle {
-  padding: 12px;
-  background: #09132cef;
-  border-top: 2px solid #82bfff;
+  padding: 10px 16px;
+  background: #07072fea;
+  border-top: 2px solid #9886e2;
 }
 .careerTitle strong,
 .selectBanner,
-#careerOpponent,
 #result {
-  font: italic 1000 24px/1.1 system-ui;
+  font: clamp(12px, 1.35vw, 18px) / 1.35 var(--pixel);
+  color: white;
+  text-shadow:
+    2px 2px #df3929,
+    4px 4px #0c0923;
   text-transform: uppercase;
-  letter-spacing: -0.03em;
-  text-shadow: 2px 3px #100c22;
 }
 .careerTitle > * {
   flex: 1;
@@ -218,95 +196,114 @@ h1 span {
 .careerTitle strong {
   flex: 3;
 }
+.careerTitle small {
+  font-size: inherit;
+}
 .careerTrack {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 4px;
-  margin: 5px 0 12px;
+  margin: 4px 0 12px;
 }
 .careerStep {
-  padding: 9px 0;
-  background: #151d39ed;
   display: grid;
-  gap: 2px;
+  grid-template-columns: 42% 1fr;
+  grid-template-rows: 1fr 1fr;
+  align-items: center;
+  padding: 0;
+  background: #11133b;
+  border-color: #100a26;
   text-transform: uppercase;
+  font: 900 clamp(10px, 1.2vw, 14px) system-ui;
   min-width: 0;
-  font-size: clamp(11px, 1.4vw, 16px);
 }
-.careerStep small,
-.card small,
-.versus small,
-.controls small {
+.careerStep canvas {
+  grid-row: 1/3;
+  width: 100%;
+  height: clamp(48px, 8vh, 80px);
+  object-fit: cover;
+  object-position: center 20%;
+}
+.careerStep small {
+  align-self: end;
   font-size: 10px;
-  letter-spacing: 0.06em;
-  font-weight: 800;
-  display: block;
-  color: #c1d6f8;
+  color: var(--gold);
+}
+.careerStep strong {
+  align-self: start;
 }
 .locked {
-  color: #a2afd0;
-  border-color: #314067;
+  color: #d0d0fa;
+}
+.locked canvas {
+  filter: saturate(0.6) brightness(0.78);
 }
 .current,
 .cleared {
-  background: #362239;
+  background: #6e2035;
   border-color: var(--gold);
-  box-shadow: inset 0 -4px var(--gold);
-}
-.current small,
-.cleared small {
-  color: var(--gold);
 }
 .cleared {
   background: #12344a;
   border-color: var(--ice);
-  box-shadow: inset 0 -3px var(--ice);
 }
 .careerMatch {
   display: grid;
-  grid-template-columns: 29% 1fr 29%;
+  grid-template-columns: 28% 1fr 28%;
   align-items: center;
   overflow: hidden;
-  background: linear-gradient(115deg, #161a40, #0d1028, #252055);
-  border: 2px solid #8fa2d1;
+  background: linear-gradient(115deg, #170d45f5, #070629f5, #21104cf5);
+  border: 4px solid #0a0824;
   box-shadow:
-    0 6px #07091e,
-    0 16px 36px #06071c70;
+    0 0 0 2px #8277be,
+    0 6px #080528;
 }
 figure {
   margin: 0;
   position: relative;
-  height: clamp(240px, 36dvh, 324px);
+  height: clamp(235px, 42dvh, 386px);
   overflow: hidden;
-  clip-path: polygon(0 0, 100% 0, 87% 100%, 0 100%);
-}
-figure:last-child {
-  clip-path: polygon(13% 0, 100% 0, 100% 100%, 0 100%);
 }
 figure canvas {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 15%;
+}
+figcaption,
+.card strong,
+.versus strong {
+  font: clamp(13px, 2vw, 26px) / 1.3 var(--pixel);
+  text-transform: uppercase;
+  letter-spacing: -0.025em;
+  color: #ffed69;
+  text-shadow:
+    2px 3px #d63721,
+    4px 5px #100f29;
 }
 figcaption {
   position: absolute;
   bottom: 0;
   left: 0;
   width: 100%;
-  font: italic 1000 clamp(20px, 3vw, 38px) / 1.3 system-ui;
-  text-transform: uppercase;
-  letter-spacing: -0.04em;
-  text-shadow: 3px 4px #11152d;
-  background: linear-gradient(transparent, #090a29e0);
+  padding: 36px 0 17px;
+  background: linear-gradient(transparent, #070427de);
+}
+.careerMatch > div {
+  padding: 14px;
 }
 #careerOpponent {
-  margin: 12px 6px;
-  font-size: clamp(21px, 2.4vw, 34px);
+  margin: 16px auto;
+  font: italic 1000 clamp(23px, 2.7vw, 37px) / 1.08 system-ui;
+  text-transform: uppercase;
+  text-shadow: 3px 3px #673e97;
+  max-width: 17ch;
 }
 #careerBrief {
-  max-width: 35ch;
-  margin: 14px auto 20px;
-  color: #dbe8ff;
+  max-width: 36ch;
+  margin: 12px auto 22px;
+  color: #f4eeff;
+  font-weight: 600;
 }
 #careerReset {
   display: block;
@@ -318,8 +315,9 @@ figcaption {
 .hint,
 .guide {
   font-size: 13px;
-  color: #c9d9f2;
+  color: #e7ebff;
   margin: 14px auto;
+  text-shadow: 1px 1px 2px #09062d;
 }
 .guide {
   justify-content: center;
@@ -331,69 +329,78 @@ kbd {
   padding: 3px 7px;
   border: 1px solid #7989ad;
   border-bottom-width: 3px;
-  border-radius: 4px;
   background: #171f42;
   color: white;
   margin-left: 8px;
 }
 #free {
-  width: min(820px, 100%);
-  margin: auto;
+  display: grid;
+  grid-template-columns: 24% 1fr 24%;
+  grid-template-areas: "title title title" "left grid right" "you start cpu";
+  gap: 12px 14px;
+  align-items: center;
 }
 .selectBanner {
-  margin: 10px auto;
-  font-size: 19px;
-  letter-spacing: 0.06em;
-  color: white;
+  grid-area: title;
+  margin: 0 auto 2px;
+  letter-spacing: 0.03em;
 }
 .roster {
+  grid-area: grid;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 7px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: #090627;
+  border: 4px solid #090627;
+  gap: 4px;
+  box-shadow: 0 0 0 2px #9181d0;
 }
 .card {
   position: relative;
-  padding: 0 0 6px;
-  border: 2px solid #536593;
-  overflow: hidden;
-  background: #101732;
-  box-shadow: 0 4px #09091b;
+  padding: 0;
+  border: none;
+  background: #0b28e1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
 }
 .card canvas {
   width: 100%;
-  height: clamp(89px, calc(50dvh - 267px), 173px);
-  display: block;
+  height: clamp(110px, 18vh, 174px);
   object-fit: cover;
-  object-position: 50% 24%;
-  border-bottom: 2px solid var(--accent);
-}
-.card strong,
-.versus strong,
-.versus b {
-  font: italic 1000 19px/1.4 system-ui;
+  object-position: center 20%;
   display: block;
-  text-transform: uppercase;
-  text-shadow: 2px 2px #090a21;
 }
-.card[aria-pressed="true"] {
-  border-color: var(--gold);
-  background: #512031;
-  box-shadow: 0 0 12px #ff932e;
+.card strong {
+  order: -1;
+  color: #ffdf54;
+  font-size: clamp(8px, 1.05vw, 12px);
+  padding: 7px 0;
+  text-shadow:
+    1px 2px #b62824,
+    2px 3px #181040;
+}
+.card small {
+  display: none;
+}
+.card[aria-pressed="true"],
+.card.cpu-selected {
+  outline: 4px solid var(--gold);
+  z-index: 1;
 }
 .card.cpu-selected {
-  border-color: var(--ice);
-  background: #0a3748;
+  outline-color: var(--ice);
 }
 .card[aria-pressed="true"]:before,
 .cpu-selected:before {
   content: "1P";
   position: absolute;
-  top: 0;
+  bottom: 0;
   left: 0;
-  padding: 4px 9px;
+  padding: 5px 7px;
   background: var(--gold);
   color: #140f29;
   z-index: 1;
+  font: 11px var(--pixel);
 }
 .cpu-selected:before {
   content: "CPU";
@@ -402,34 +409,73 @@ kbd {
   right: 0;
 }
 .versus {
-  margin: 12px auto;
-  display: grid;
-  align-items: center;
-  grid-template-columns: 9% 1fr 7% 1fr 9%;
-  gap: 5px;
-  border: 1px solid #5b75a7;
-  background: #0f1432;
+  display: contents;
 }
 .versus canvas {
   width: 100%;
-  height: 72px;
+  height: 100%;
+  min-height: 0;
   object-fit: cover;
+  object-position: center 12%;
+  border: 4px solid #0e0527;
+  box-shadow: 0 0 0 2px var(--gold);
+}
+#leftPortrait {
+  grid-area: left;
+}
+#rightPortrait {
+  grid-area: right;
+  box-shadow: 0 0 0 2px var(--ice);
 }
 .versus b {
-  font-size: 29px;
-  color: var(--gold);
-  text-shadow: 2px 3px #c43632;
+  display: none;
 }
-.versus strong {
-  font-size: 15px;
+.versus > div {
+  background: #0d0934ee;
+  min-width: 0;
+  padding: 8px 4px;
+  align-self: stretch;
+  display: grid;
+  align-content: center;
+  gap: 4px;
+}
+.versus > div:first-of-type {
+  grid-area: you;
+}
+.versus > div:last-of-type {
+  grid-area: cpu;
+}
+.versus small {
+  font-weight: 800;
+  font-size: 11px;
 }
 .versus small:first-child {
   color: var(--gold);
+  font: 9px/1.4 var(--pixel);
+}
+.versus > div:last-of-type small {
+  color: var(--ice);
+}
+.versus strong {
+  font: italic 1000 15px/1.14 system-ui;
+  text-shadow: none;
+  color: white;
 }
 select {
-  max-width: 100%;
-  margin-top: 3px;
-  padding: 6px;
+  width: 90%;
+  margin: auto;
+  padding: 5px;
+  font-size: 15px;
+}
+#start {
+  grid-area: start;
+  justify-self: center;
+}
+.controls small {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  color: #c1d6f8;
 }
 body:has(#fight:not([hidden])) {
   background: #080d21;
@@ -534,6 +580,9 @@ body:has(#fight:not([hidden])) :is(#skyline, header, footer) {
 .guard i {
   background: #87cef6;
 }
+.meter {
+  position: relative;
+}
 .meter i {
   background: linear-gradient(90deg, #934aed, #e5a9ff);
 }
@@ -632,146 +681,250 @@ body:has(#fight:not([hidden])) :is(#skyline, header, footer) {
 #overlay button {
   min-width: 0;
 }
+#hud {
+  padding-inline: 2%;
+  background: linear-gradient(#060424ea, #0a063494 65%, transparent);
+}
+.side {
+  --mug: clamp(42px, 6vw, 74px);
+  position: relative;
+  padding-left: calc(var(--mug) + 12px);
+}
+.right {
+  padding-left: 0;
+  padding-right: calc(var(--mug) + 12px);
+}
+.mug {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--mug);
+  height: 95%;
+  object-fit: cover;
+  object-position: 50% 18%;
+  border: 2px solid var(--gold);
+  box-shadow: 2px 3px #100e23;
+}
+.right .mug {
+  left: auto;
+  right: 0;
+  border-color: var(--ice);
+}
+.side strong,
+.center strong {
+  font: clamp(10px, 1.32vw, 18px) / 1.2 var(--pixel);
+  text-shadow: 2px 2px #271247;
+}
+.center strong {
+  font-size: clamp(19px, 3.1vw, 38px);
+  text-shadow:
+    2px 3px #c1262e,
+    4px 5px #090624;
+}
+.hp,
+.meter,
+.guard {
+  transform: none;
+}
+.hp {
+  background: #9d1938;
+  border-color: white;
+}
+#hud small {
+  line-height: 1.2;
+}
+.controls button {
+  font: clamp(9px, 1vw, 12px) / 1.3 var(--pixel);
+}
+.controls small {
+  font: 800 11px system-ui;
+  margin-top: 3px;
+}
+.arena:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(transparent 0 3px, #07022312 3px 4px);
+}
+#overlay {
+  z-index: 2;
+}
+.versus canvas {
+  height: calc(2 * clamp(110px, 18vh, 174px) + 68px);
+}
 @media (max-height: 740px) and (min-width: 701px) {
-  header {
-    height: 36px;
-  }
-  .tagline {
-    display: none;
+  h1 img {
+    height: 14dvh;
   }
   .modeSwitch {
-    margin: 15px auto 9px;
+    margin: 0 auto 12px;
   }
   .modeSwitch button,
   .primary {
-    padding: 9px 18px;
-  }
-  #free {
-    max-width: 730px;
-  }
-  .card canvas {
-    height: clamp(70px, calc(50dvh - 218px), 150px);
-  }
-  .versus {
-    margin: 9px auto;
-  }
-  .versus canvas {
-    height: 64px;
+    padding: 9px 15px;
   }
   .careerTitle {
-    padding: 7px;
+    padding: 6px;
   }
   .careerTitle strong {
-    font-size: 19px;
+    font-size: 13px;
   }
   figure {
-    height: 236px;
+    height: clamp(205px, 40dvh, 295px);
+  }
+  .careerMatch > div {
+    padding: 6px;
+  }
+  #careerOpponent {
+    font-size: 24px;
+    margin: 9px auto;
+  }
+  #careerBrief {
+    margin: 10px auto;
+  }
+  .card canvas {
+    height: 16dvh;
+  }
+  .versus canvas {
+    height: calc(32dvh + 64px);
+  }
+}
+@media (max-width: 1150px) {
+  header span {
+    font-size: 8px;
+    max-width: 150px;
+  }
+}
+@media (max-width: 940px) {
+  .careerStep {
+    display: block;
+  }
+  .careerStep canvas {
+    height: 58px;
+    display: block;
+  }
+  .careerStep small,
+  .careerStep strong {
+    display: block;
+  }
+  .careerTitle {
+    font-size: 8px;
+  }
+  #free {
+    gap: 10px;
+  }
+  .card strong {
+    font-size: 8px;
   }
 }
 @media (max-width: 700px) and (orientation: portrait) {
-  #app {
-    width: 97%;
-  }
   header {
-    font-size: 10px;
-    height: 41px;
+    position: static;
+    height: 44px;
+  }
+  header span {
+    max-width: none;
+    font-size: 7px;
   }
   #select {
-    --unit: 10vw;
+    padding-top: 0;
   }
-  .arcadeLogo {
-    margin: 8px auto;
-  }
-  .tagline {
-    font-size: 9px;
-    margin: 12px auto;
+  h1 img {
+    max-width: 88vw;
+    height: auto;
   }
   .modeSwitch button {
-    font-size: 12px;
-    padding: 10px 14px;
+    font-size: 10px;
+    padding: 10px 9px;
   }
   .careerTitle {
     flex-wrap: wrap;
     padding: 8px;
+    gap: 4px;
+    font-size: 7px;
   }
   .careerTitle strong {
     order: -1;
     flex-basis: 100%;
-    font-size: 19px;
-  }
-  .careerTitle span,
-  .careerTitle small {
-    font-size: 10px;
+    font-size: 12px;
   }
   .careerTrack {
     gap: 2px;
   }
   .careerStep {
-    font-size: clamp(8px, 2.25vw, 13px);
+    font-size: clamp(7px, 2.1vw, 12px);
     letter-spacing: 0;
-    padding: 8px 0;
+    padding: 0 0 3px;
   }
   .careerStep small {
     font-size: 8px;
+  }
+  .careerStep canvas {
+    height: 14vw;
   }
   .careerMatch {
     grid-template-columns: 1fr 1fr;
   }
   figure {
-    height: clamp(140px, 42vw, 225px);
-    clip-path: none !important;
+    height: clamp(145px, 53vw, 247px);
   }
   .careerMatch > div {
     grid-column: 1/-1;
     grid-row: 2;
-    padding: 12px 6px 20px;
+    padding: 10px 6px 15px;
   }
   #careerBrief {
     margin: 9px auto;
     font-size: 14px;
   }
   #careerOpponent {
-    margin: 6px 0;
+    margin: 6px auto;
+    font-size: 20px;
+    max-width: none;
+  }
+  .primary {
+    font-size: 11px;
+    padding: 12px;
+  }
+  #free {
+    display: block;
+  }
+  .selectBanner {
+    margin-bottom: 10px;
   }
   .roster {
-    gap: 4px;
-  }
-  .card {
-    letter-spacing: 0;
-    padding-bottom: 3px;
+    gap: 3px;
   }
   .card strong {
-    font-size: clamp(10px, 3vw, 16px);
+    font-size: clamp(7px, 2.15vw, 12px);
   }
   .card canvas {
-    height: 24vw;
+    height: clamp(70px, 25vw, 140px);
   }
-  .card small,
   .guide,
   .versus canvas {
     display: none;
   }
   .card[aria-pressed="true"]:before,
   .cpu-selected:before {
-    font-size: 10px;
-    padding: 2px;
+    font-size: 8px;
+    padding: 3px;
   }
   .versus {
-    grid-template-columns: 1fr 8% 1fr;
-    padding: 8px 3px;
-  }
-  .versus > div {
-    min-width: 0;
-  }
-  .versus b {
-    font-size: 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 12px auto;
+    gap: 5px;
+    grid-template-areas: "you cpu";
   }
   .versus strong,
   .versus select {
     font-size: 12px;
   }
-  .versus small {
-    font-size: 9px;
+  .versus small,
+  .versus small:first-child {
+    font-size: 8px;
   }
   #fight {
     gap: 5px;
@@ -789,22 +942,32 @@ body:has(#fight:not([hidden])) :is(#skyline, header, footer) {
   }
   .controls button {
     flex: 1;
-    font-size: 12px;
-    padding: 6px 2px;
+    font-size: clamp(8px, 2.35vw, 11px);
+    padding: 6px 0;
     min-width: 0;
   }
   #hud {
     grid-template-columns: 1fr 15% 1fr;
   }
   .center small {
-    font-size: 9px !important;
+    font-size: 8px !important;
+  }
+  .side {
+    --mug: 0px;
+    padding: 0;
+  }
+  .mug {
+    display: none;
+  }
+  .side strong {
+    font-size: 9px;
   }
   #stage {
-    font-size: 10px;
+    font-size: 8px;
   }
   .fighthead button {
     padding: 9px 6px;
-    font-size: 10px;
+    font-size: 8px;
   }
   .hint {
     font-size: 11px;
@@ -816,90 +979,95 @@ body:has(#fight:not([hidden])) :is(#skyline, header, footer) {
     padding: 9px;
     font-size: 12px;
   }
+  footer {
+    font-size: 7px;
+  }
 }
 @media (orientation: landscape) and (max-height: 540px) {
   #app {
-    padding: 0;
     width: 98%;
   }
   header {
-    position: absolute;
-    right: 1%;
-    top: 0;
+    top: 4px;
+    right: 4px;
+    width: auto;
   }
   header span,
-  .tagline,
   footer,
   .help,
   .guide,
   .selectBanner,
   .hint,
   .careerTitle,
-  .card small,
-  .versus canvas {
+  .versus canvas,
+  .careerStep canvas {
     display: none;
   }
   #select {
     width: 96%;
-    --unit: 10vh;
+    padding-top: 3px;
   }
-  .arcadeLogo {
-    margin: 5px auto;
+  h1 img {
+    height: 16dvh;
   }
   .modeSwitch {
-    margin: 9px auto 5px;
+    margin: 2px auto 6px;
   }
   .modeSwitch button,
   .primary {
-    font-size: 12px;
-    padding: 7px 14px;
+    font-size: 10px;
+    padding: 7px 13px;
   }
   .careerTrack {
     margin: 8px auto;
   }
   .careerStep {
+    display: block;
     font-size: 11px;
     padding: 4px 0;
   }
   figure {
-    height: clamp(160px, 100dvh - 150px, 270px);
+    height: clamp(154px, 100dvh - 151px, 270px);
   }
   #careerOpponent {
     font-size: 18px;
     margin: 5px auto;
+  }
+  .careerMatch > div {
+    padding: 2px;
   }
   #careerBrief {
     font-size: 12px;
     margin: 6px auto;
   }
   .eyebrow {
-    font-size: 10px;
+    font-size: 8px;
   }
   #free {
-    width: min(90%, 680px);
+    display: block;
+    max-width: 880px;
   }
   .roster {
-    grid-template-columns: repeat(8, 1fr);
+    grid-template-columns: repeat(8, minmax(0, 1fr));
     gap: 4px;
-    margin-top: 12px;
+    margin-top: 10px;
   }
   .card strong {
-    font-size: clamp(9px, 1.5vw, 13px);
+    font-size: clamp(6px, 1.1vw, 10px);
   }
   .card canvas {
-    height: clamp(59px, 100dvh - 255px, 90px);
-  }
-  .card {
-    padding-bottom: 0;
+    height: clamp(55px, 100dvh - 250px, 115px);
   }
   .card[aria-pressed="true"]:before,
   .cpu-selected:before {
-    font-size: 9px;
+    font-size: 8px;
     padding: 2px;
   }
   .versus {
-    grid-template-columns: 1fr 6% 1fr;
-    padding: 5px;
+    display: grid;
+    grid-template-areas: "you cpu";
+    grid-template-columns: 1fr 1fr;
+    margin: 6px auto;
   }
   .versus strong {
     font-size: 12px;
@@ -908,13 +1076,19 @@ body:has(#fight:not([hidden])) :is(#skyline, header, footer) {
     font-size: 11px;
     max-width: 36vw;
   }
+  .versus > div {
+    padding: 2px;
+  }
   .fighthead {
     height: 30px;
     margin: 0 auto;
   }
   .fighthead button {
-    padding: 5px 10px;
-    font-size: 10px;
+    padding: 4px 8px;
+    font-size: 8px;
+  }
+  #stage {
+    font-size: 8px;
   }
   .arena {
     height: calc(100dvh - 85px);
@@ -924,11 +1098,11 @@ body:has(#fight:not([hidden])) :is(#skyline, header, footer) {
   }
   .controls,
   .controls > div {
-    gap: 5px;
+    gap: 4px;
   }
   .controls button {
-    font-size: clamp(10px, 1.65vw, 15px);
-    padding: 5px 1.5vw;
+    font-size: clamp(7px, 1.25vw, 11px);
+    padding: 5px 1vw;
     min-width: 8vw;
     min-height: 46px;
   }
@@ -946,7 +1120,7 @@ body:has(#fight:not([hidden])) :is(#skyline, header, footer) {
     font-size: 9px;
   }
   #result {
-    font-size: 26px;
+    font-size: 20px;
   }
   #overlay button {
     padding: 8px 13px;

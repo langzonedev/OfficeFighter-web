@@ -31,7 +31,7 @@ jobs:
           name: browser-screenshots
           path: screenshots/
       - uses: actions/configure-pages@v5
-      - run: mkdir -p site && cp index.html style.css engine.js game.js sprite-runtime.js stage-runtime.js site/ && touch site/.nojekyll
+      - run: mkdir -p site && cp index.html style.css engine.js game.js sprite-runtime.js stage-runtime.js site/ && cp -r art site/ && touch site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
