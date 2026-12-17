@@ -19,3 +19,6 @@ Visual-only roster metadata and renderer refinement. Expanded automated roster c
 
 ## 0.5 roster cleanup
 Six fighters, 30 ordered distinct pairings across four policies (120 matches). Roster, portraits, preview selection, boss matchup and desktop/mobile browser checks updated. See current Actions run for deployment evidence.
+
+## 0.6 career
+Engine gauntlet covers 224 ordered free-play matches (eight fighters, four policies), plus campaign-specific completion, difficulty, win/loss/draw advance and persistence validation. Browser gate covers campaign navigation, first match, retry, saved progress recovery and existing free-play smoke tests. See workflow for actual deployment.

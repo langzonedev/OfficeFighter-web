@@ -1,10 +1,10 @@
 # Office Fighter
 
-**0.5 — standalone human-playtest candidate**
+**0.6 — standalone human-playtest candidate**
 
 [Play on GitHub Pages](https://langzonedev.github.io/OfficeFighter-web/) (requires Pages deployment to be active).
 
-90s-inspired office argument fighter. Pick one of six fictional colleagues and win a best-of-three composure battle. A/D or arrows move; J quick rebuttal; K counterpoint; L special; Space blocks. Touch controls included. Sound is opt-in. No personal data or backend.
+90s-inspired office argument fighter. Pick one of eight fictional colleagues and win a best-of-three composure battle. A/D or arrows move; J quick rebuttal; K counterpoint; L special; Space blocks. Touch controls included. Sound is opt-in. No personal data or backend.
 
 Run locally: serve this directory (e.g. `python -m http.server 8000`) or open index.html directly. No dependencies or build. See [gauntlet](QA.md). Public code contains only the game; private project planning lives in OfficeFighter. No main Arcade listing until separately approved.
 
@@ -21,3 +21,6 @@ Refined the six team-inspired fighters with age-appropriate facial details, sepa
 
 ## 0.5 roster cleanup
 Six team-inspired fighters only. Jason has a runner-lean frame, neatly trimmed beard and light office knit; Christien has a compact fit build, softer grooming and a tailored navy open-collar jacket. No changes to combat balance. Roster-dependent topic routing and tests updated.
+
+## 0.6 career campaign
+Start as Jordan, a young intern. Seven sequential best-of-three debates: Angus, Daniel, Greg, Adam, Jason (Systems Manager), Matt (Principal Engineer), Christien (Discipline Manager). CPU defence, response speed and damage increase. Career progress saves locally after each win; losses retry the current chapter. Free play remains available for all eight fighters. Matt's appearance is provisional; Jordan is a stylised clean-cut young heavy-set character. No online accounts or Arcade integration.
