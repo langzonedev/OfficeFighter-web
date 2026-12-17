@@ -1,57 +1,996 @@
-(()=>{"use strict";const $=id=>document.getElementById(id),cv=$("screen"),g=cv.getContext("2d"),R=E.roster;let pick=0,s=null,paused=false,active=false,last=0,keys=new Set(),pointers=new Map(),fx=[],shake=0,ac=null,sound=false,queued=new Map(),mode="career",careerIndex=0,matchStage=null,careerCommitted=false,replayMatch=false,careerRecords=Array(E.campaign.length).fill(null),accum=0,dashUntil=0,guardUntil=0,camX=480,camZoom=1,cutIn=null,slowFlash=0;const SAVE="office-fighter-career-v1",RECORDS="office-fighter-records-v1";try{careerIndex=E.validProgress(JSON.parse(localStorage.getItem(SAVE)));const rec=JSON.parse(localStorage.getItem(RECORDS));if(Array.isArray(rec))careerRecords=careerRecords.map((_,i)=>rec[i]&&Number.isFinite(rec[i].score)&&["S","A","B"].includes(rec[i].grade)?{score:rec[i].score,grade:rec[i].grade}:null);}catch{}
-const color=(c,a,b,x,y,w,h)=>{let q=c.createLinearGradient(x,y,x+w,y+h);q.addColorStop(0,a);q.addColorStop(1,b);return q};
-function ellipse(c,x,y,rx,ry,fill){c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=fill;c.fill()}
-function poly(c,pts,fill,stroke){c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=1.1;c.stroke()}}
-function line(c,pts,col,w=2){c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.strokeStyle=col;c.lineWidth=w;c.lineCap="round";c.lineJoin="round";c.stroke()}
-const {person}=SpriteArt;let pixel=1.5,viewH=540,cropTop=0;cv.width=1440;cv.height=810;g.setTransform(pixel,0,0,pixel,0,0);function fitCanvas(){let w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;let ph=Math.round(h/w*960),px=Math.min(2,Math.max(1.5,devicePixelRatio||1));let targetW=Math.round(960*px),targetH=Math.round(ph*px);if(cv.width!==targetW||cv.height!==targetH){cv.width=targetW;cv.height=targetH;}pixel=targetW/960;viewH=ph;cropTop=Math.max(0,(540-viewH)*.78);}const artPortraits=R.map(r=>{const c=document.createElement("canvas");c.width=480;c.height=460;SpriteArt.portrait(c.getContext("2d"),r,c.width,c.height);return c});
-function bubble(c,f,x,y){if(f.lineTime<=0)return;const text=f.line;c.font="700 17px system-ui";let w=Math.min(430,c.measureText(text).width+30),left=x-w/2;c.fillStyle="#101927c9";c.fillRect(left,y,w,28);c.fillStyle=f===s.p?"#e3b778":"#93d1d1";c.fillRect(left,y,3,28);c.textAlign="center";c.fillStyle="#fff0dc";c.fillText(text,x,y+19,w-18);}
-function beep(type){if(!sound||!ac)return;try{const now=ac.currentTime;let freqs=type==="parry"?[880,1320,1760]:type==="special"?[110,165,220]:type==="break"?[90,130]:type==="dash"?[480,220]:type==="block"?[610,300]:type==="heavy"?[190,95]:[330,165];freqs.forEach((freq,i)=>{let o=ac.createOscillator(),v=ac.createGain();o.type=type==="special"?"sawtooth":i?"sine":"triangle";let st=now+i*.025;o.frequency.setValueAtTime(freq,st);o.frequency.exponentialRampToValueAtTime(Math.max(40,freq*(type==="parry"?1.5:.48)),st+.12+i*.025);v.gain.setValueAtTime(.001,st);v.gain.linearRampToValueAtTime(.055/(1+i*.4),st+.012);v.gain.exponentialRampToValueAtTime(.001,st+.19+i*.025);o.connect(v).connect(ac.destination);o.start(st);o.stop(st+.24+i*.025)});}catch{}}
-function captionFx(c,txt,x,y,size,fill){c.textAlign="center";c.font="italic 950 "+size+"px system-ui";c.lineJoin="round";c.lineWidth=5;c.strokeStyle="#101322";c.strokeText(txt,x,y);c.fillStyle=fill;c.fillText(txt,x,y);}
-function shadow(f,floor=475){let yy=floor+2,w=54*R[f.id].body;let v=g.createRadialGradient(f.x,yy,2,f.x,yy,w);v.addColorStop(0,"#11121db0");v.addColorStop(1,"#11121d00");g.save();g.translate(f.x,yy);g.scale(1,.20);g.translate(-f.x,-yy);g.fillStyle=v;g.fillRect(f.x-w,yy-w,w*2,w*2);g.restore();}
-function aura(f,face){let a=f.action;if(!a)return;let m=E.moves[a.move],p=Math.min(1,a.t/m.wind);if(a.move==="special"){let x=f.x+face*35,y=315,v=g.createRadialGradient(x,y,7,x,y,80*p+25);v.addColorStop(0,"#ffe7a22a");v.addColorStop(.5,"#e3aa7144");v.addColorStop(1,"#e3aa7100");g.fillStyle=v;g.fillRect(x-120,y-120,240,240);g.strokeStyle="#f6c57c99";g.lineWidth=1.3;for(let j=0;j<3;j++){g.beginPath();g.ellipse(x,y,25+p*45+j*7,13+p*30+j*4,face*.2,Math.PI*(.1+j*.35),Math.PI*(1.3+j*.35));g.stroke();}}else if(a.move==="heavy"&&!a.hit&&p>.55){g.strokeStyle="#fff1bd88";g.lineWidth=2;g.beginPath();g.arc(f.x+face*60,300,30+p*12,face>0?-1.3:1.8,face>0?.4:3.5);g.stroke();}}
-function draw(dt=0){fitCanvas();g.setTransform(pixel,0,0,pixel,0,0);g.clearRect(0,0,960,viewH);g.translate(0,-cropTop);let id=OfficeStage.idFor(s,matchStage);let gap=s.e.x-s.p.x,mid=(s.p.x+s.e.x)/2;let portraitMode=innerWidth<innerHeight&&innerWidth<700;let safeEdges=Math.min(s.p.x,960-s.e.x);let targetZoom=1+Math.max(0,Math.min(viewH<420?.045:.075,(390-gap)*.00020))*Math.max(0,Math.min(1,(safeEdges-95)/100));let floorY=cropTop+viewH-(viewH<420?39:portraitMode?54:47);
- let targetX=Math.max(480/targetZoom,Math.min(960-480/targetZoom,mid));camZoom+=(targetZoom-camZoom)*Math.min(1,dt*7);camX+=(targetX-camX)*Math.min(1,dt*7);let recoil=shake>0?Math.sin(s.elapsed*92)*shake:0;
- // Fit the tallest complete frame below the actual DOM HUD, including phone browser layout.
- const cr=cv.getBoundingClientRect(),hr=$("hud").getBoundingClientRect(),hudBottom=cr.height?Math.max(0,(hr.bottom-cr.top)*viewH/cr.height):88;
- let room=Math.max(90,floorY-cropTop-hudBottom-11),actorScale=Math.max(.43,Math.min(portraitMode?1.42:1.20,room/(355*camZoom)));
- g.save();g.translate(480+recoil,floorY);g.scale(camZoom,camZoom);g.translate(-camX,-floorY);OfficeStage.draw(g,s,matchStage,Math.max(540,viewH)); shadow(s.p,floorY);shadow(s.e,floorY);
- let visual=[];for(let [f,face] of [[s.p,1],[s.e,-1]]){let pose=s.phase==="result"&&s.winner!=="draw"&&s[s.winner]===f?{...f,victory:true}:f;let bounds=SpriteArt.bounds(R[f.id],pose,s.elapsed);visual.push({name:R[f.id].name,top:floorY-cropTop+bounds.top*actorScale*camZoom,bottom:floorY-cropTop+bounds.bottom*actorScale*camZoom});if(f.dash>0){for(let j=3;j>=1;j--){g.globalAlpha=.065*(4-j);person(g,R[f.id],f.x-f.dashDir*j*18,floorY,actorScale,face,f,s.elapsed);}}g.globalAlpha=1;aura(f,face);person(g,R[f.id],f.x,floorY,actorScale,face,pose,s.elapsed);if(f.block){g.strokeStyle=f.guardTime>0?"#e9faffc0":"#9acbea70";g.lineWidth=f.guardTime>0?4:2;g.beginPath();g.ellipse(f.x+face*38*actorScale,floorY-155*actorScale,29*actorScale,57*actorScale,face*.16,-Math.PI*.65,Math.PI*.65);g.stroke();}}
- for(let f of fx){let alpha=Math.max(0,f.life/f.total),x=f.x,y=floorY-155*actorScale;g.globalAlpha=alpha;let col=f.type==="parry"?"#d3f7ff":f.type==="block"?"#83c5ff":f.type==="break"?"#ff7b65":f.type==="special"?"#ffe4a4":"#ffbf73";
- if(f.type==="dash"){g.strokeStyle="#d5e9f078";g.lineWidth=3;for(let i=0;i<4;i++){g.beginPath();g.moveTo(x-35-i*12,floorY-29+i*4);g.lineTo(x+28+i*4,floorY-29+i*4);g.stroke();}continue;}
- if(f.age<.27){let p=f.age/.27,rad=(f.type==="special"?80:44)*(0.45+p);g.strokeStyle=col;g.lineWidth=3*(1-p)+.7;g.beginPath();g.arc(x,y,rad,0,Math.PI*2);g.stroke();for(let j=0;j<(f.type==="special"?20:10);j++){let angle=j*2.399+f.x*.017,dist=14+rad*(.65+(j%4)*.18);line(g,[[x+Math.cos(angle)*dist,y+Math.sin(angle)*dist],[x+Math.cos(angle)*(dist+13+26*(1-p)),y+Math.sin(angle)*(dist+13+26*(1-p))]],col,2.2*(1-p)+.5);}}
- let msg=f.type==="parry"?"PERFECT REBUTTAL":f.type==="break"?"GUARD BROKEN":f.type==="counter"?"COUNTER":f.type==="block"?"BLOCKED":f.type==="special"?"OBJECTION!":f.chain>1?f.chain+" HIT CHAIN":"−"+f.damage;if(f.type==="counter")y-=40;captionFx(g,msg,x,y-60-f.age*70,f.type==="special"?32:f.type==="parry"?23:19,col);
- }g.globalAlpha=1;g.restore();
- // Screen-space speech remains readable when the camera tracks.
- const pos=f=>480+(f.x-camX)*camZoom;let quoteY=cropTop+viewH-32;s.visual={hudBottom,viewH,actors:visual,actorScale,quoteY:quoteY-cropTop};bubble(g,s.p,240,quoteY);bubble(g,s.e,720,quoteY);
- if(slowFlash>0){g.fillStyle="rgba(255,228,175,"+Math.min(.12,slowFlash)+")";g.fillRect(0,cropTop,960,viewH);}
- if(cutIn){let t=cutIn.life/cutIn.total;g.save();g.globalAlpha=Math.min(1,t*2);let side=cutIn.who==="p"?1:-1,x=side===1?22:938;poly(g,side===1?[[0,357],[615,357],[550,447],[0,447]]:[[960,357],[345,357],[410,447],[960,447]],"#15172be8","#d9a66a");g.drawImage(artPortraits[cutIn.id],side===1?3:851,345,106,102);g.font="italic 950 31px system-ui";g.textAlign=side===1?"left":"right";g.fillStyle="#ffe2ac";g.fillText(R[cutIn.id].special.toUpperCase(),x+side*96,407,460);g.font="800 12px system-ui";g.fillStyle="#d9a56a";g.fillText("SIGNATURE ARGUMENT",x+side*96,380);g.restore();}
- if(s.phase==="fight"&&s.time>58.9){let fade=Math.min(1,(s.time-58.9)*4);g.globalAlpha=fade;let banner=g.createLinearGradient(0,0,960,0);banner.addColorStop(0,"#10122200");banner.addColorStop(.2,"#12152be8");banner.addColorStop(.8,"#12152be8");banner.addColorStop(1,"#10122200");g.fillStyle=banner;g.fillRect(0,214,960,100);captionFx(g,s.time>59.45?"ROUND "+s.round:"DEBATE!",480,272,52,"#ffd88c");g.font="700 14px system-ui";g.fillStyle="#d4dbe2";g.textAlign="center";g.fillText(OfficeStage.names[id].toUpperCase(),480,295);g.globalAlpha=1;}
- if(s.phase==="result"){g.fillStyle="#101721c0";g.fillRect(0,205,960,95);captionFx(g,s.winner==="draw"?"MEETING ADJOURNED":R[s[s.winner].id].name.toUpperCase()+" WINS THE ROUND",480,263,42,"#ffcf82");}
-}function hud(){for(let [prefix,f] of [["p",s.p],["e",s.e]]){$(prefix+"n").textContent=R[f.id].name;$(prefix+"h").style.width=f.hp+"%";$(prefix+"m").style.width=f.meter+"%";$(prefix+"w").textContent="●".repeat(f.wins)+"○".repeat(2-f.wins)+"  /  "+Math.round(f.meter)+"%";}$("clock").textContent=Math.ceil(s.time);$("round").textContent="ROUND "+s.round;$("special").classList.toggle("ready",s.p.meter>=60);$("pg").style.width=s.p.focus+"%";$("eg").style.width=s.e.focus+"%";$("dash").classList.toggle("ready",s.p.dashCooldown===0);}
-function held(k){return keys.has(k)||Array.from(pointers.values()).includes(k)}
-function clear(){keys.clear();pointers.clear();queued.clear();dashUntil=guardUntil=0;accum=0;document.querySelectorAll(".held").forEach(b=>b.classList.remove("held"));}
-function overlay(kind){paused=true;clear();$("overlay").hidden=false;const isPause=kind==="pause",career=matchStage!==null; $("resume").hidden=!isPause;$("nextCareer").hidden=true;$("rematch").hidden=false;$("rematch").textContent=career?"RETRY DEBATE":"REMATCH";$("selectAgain").textContent=career?"CAREER LADDER":"CHANGE FIGHTER";
- $("resultGrade").hidden=true;if(isPause){$("result").textContent="COFFEE BREAK";$("resultSub").textContent="The meeting can wait.";return;}
- if(career){commitCareerVictory();let won=s.p.wins>s.e.wins,complete=won&&!replayMatch&&matchStage===E.campaign.length-1;const grade=E.grade(s);if(grade){$("resultGrade").hidden=false;$("resultGrade").textContent=grade.grade+" RANK  ·  "+grade.score.toLocaleString()+" POINTS";}$("result").textContent=complete?"CAREER COMPLETE":won?(replayMatch?"REPLAY CLEARED":"CHALLENGE CLEARED"):s.p.wins===s.e.wins?"DEBATE DRAWN":"OUT-ARGUED";$("resultSub").textContent=complete?"From intern to office legend. Somehow, no work was done.":won?(replayMatch?"Best grade recorded. Return to the ladder.":"Next: "+R[E.campaign[matchStage+1].opponent].name+" — "+E.campaign[matchStage+1].rank):"Retry the same challenge. Your progress is safe.";$("nextCareer").hidden=!won||complete||replayMatch;$("rematch").hidden=won;$("selectAgain").textContent=complete?"VIEW COMPLETED CAREER":"CAREER LADDER";
- }else{$("result").textContent=s.p.wins>s.e.wins?"YOU WIN THE ARGUMENT":s.p.wins<s.e.wins?"OUT-ARGUED":"AGREE TO DISAGREE";$("resultSub").textContent=s.p.wins+" – "+s.e.wins+" rounds · "+(s.p.wins>s.e.wins?"Absolutely no work was done.":"There's always another meeting.");}}
-function commitCareerVictory(){if(matchStage===null||careerCommitted||!s?.over)return;careerCommitted=true;const result=E.grade(s);if(result&&(!careerRecords[matchStage]||result.score>careerRecords[matchStage].score)){careerRecords[matchStage]=result;try{localStorage.setItem(RECORDS,JSON.stringify(careerRecords));}catch{}}const next=E.advance(matchStage,s);if(next>careerIndex){careerIndex=next;saveCareer();}}
-function inputMove(){for(let k of ["special","heavy","quick"]){if(k==="special"&&s.p.meter<60)continue;if(held(k)||queued.has(k))return k}return null;}
-function frame(now){let dt=Math.min(.05,Math.max(0,(now-last)/1000||0));last=now;if(active&&s&&!paused){accum+=dt;let events=[];const step=1/120;while(accum>=step){let dash=dashUntil>now,dir=Number(held("right"))-Number(held("left"));E.tick(s,step,{dir:dir||(dash?1:0),dash,block:held("block")||guardUntil>now,move:inputMove()});accum-=step;for(let ev of s.events){events.push(ev);if(ev.type==="dash"&&ev.who==="p")dashUntil=0;}for(let [k,expiry] of queued)if(now>expiry||s.p.action?.move===k)queued.delete(k);if(s.over)commitCareerVictory();}
- for(let e of events){if(["quick","heavy","special","block","parry","counter","break","dash"].includes(e.type)){let total=e.type==="dash"?.2:e.type==="special"?.75:.48;fx.push({...e,life:total,total,age:0});shake=Math.max(shake,e.type==="special"?6:e.type==="parry"?3:e.type==="heavy"?3:0);if(e.type==="special"){cutIn={who:e.who,id:e.who==="p"?s.p.id:s.e.id,life:.65,total:.65};slowFlash=.12;}if(e.type==="parry")slowFlash=.085;beep(e.type);}}
- for(let f of fx){f.life-=dt;f.age+=dt;}fx=fx.filter(f=>f.life>0).slice(-24);shake=Math.max(0,shake-dt*25);slowFlash=Math.max(0,slowFlash-dt*.5);if(cutIn){cutIn.life-=dt;if(cutIn.life<=0)cutIn=null;}draw(dt);hud();if(s.over&&s.wait<.9)overlay("end");}requestAnimationFrame(frame);}
-function options(){let old=$("opponent").value;$("opponent").replaceChildren();R.forEach((r,i)=>{if(i!==pick){let o=document.createElement("option");o.value=i;o.textContent=r.name+" / "+r.role;$("opponent").append(o);}});$("opponent").value=old!==""&&Number(old)!==pick?old:String(pick===0?1:0);$("chosen").textContent=R[pick].name+" / "+R[pick].role;document.querySelectorAll(".card").forEach((b,i)=>{b.setAttribute("aria-pressed",String(i===pick));b.classList.toggle("cpu-selected",i===Number($("opponent").value));});preview();}
-function preview(){let a=$("leftPortrait"),b=$("rightPortrait"),op=Number($("opponent").value);document.querySelectorAll(".card").forEach((b,i)=>b.classList.toggle("cpu-selected",i===op));SpriteArt.portrait(a.getContext("2d"),R[pick],a.width,a.height);SpriteArt.portrait(b.getContext("2d"),R[op],b.width,b.height,-1);$("signature").textContent="SPECIAL / "+R[pick].special;}
-$("opponent").addEventListener("change",preview);
-R.forEach((r,i)=>{let b=document.createElement("button");b.className="card";b.dataset.fighter=r.name;b.style.order=String(["Jordan","Angus","Daniel","Greg","Adam","Jason","Matt","Christien"].indexOf(r.name));if(r.name==="Christien")b.classList.add("boss");b.setAttribute("aria-pressed","false");let c=document.createElement("canvas");c.width=480;c.height=460;SpriteArt.portrait(c.getContext("2d"),r,480,460);b.style.setProperty("--accent",SpriteArt.accents[i]);let n=document.createElement("strong"),d=document.createElement("small");n.textContent=r.name;d.textContent=r.role;b.append(c,n,d);b.onclick=()=>{pick=i;options()};$("roster").append(b);});options();
-function saveCareer(){try{localStorage.setItem(SAVE,JSON.stringify(careerIndex))}catch{}}
-function setMode(next){mode=next;$("career").hidden=next!=="career";$("free").hidden=next!=="free";$("careerMode").setAttribute("aria-pressed",String(next==="career"));$("freeMode").setAttribute("aria-pressed",String(next==="free"));if(next==="career")renderCareer();}
-function renderCareer(){const total=E.campaign.length,done=careerIndex===total,step=E.campaign[Math.min(careerIndex,total-1)],op=R[step.opponent];$("careerRank").textContent="JORDAN / "+(done?"OFFICE LEGEND":careerIndex<4?"INTERN":careerIndex===4?"TECHNICAL OFFICER":careerIndex===5?"SYSTEMS CHALLENGER":"ENGINEERING CHALLENGER");$("careerHeading").textContent=done?"CAREER COMPLETE":"CLIMB THE OFFICE LADDER";$("careerProgress").textContent=careerIndex+" / "+total+" DEBATES WON";$("careerTrack").replaceChildren();E.campaign.forEach((c,i)=>{const el=document.createElement("button");el.type="button";el.disabled=i>careerIndex;el.className="careerStep "+(i<careerIndex?"cleared":i===careerIndex?"current":"locked");const name=document.createElement("strong"),meta=document.createElement("small");name.textContent=R[c.opponent].name;meta.textContent=i<careerIndex?(careerRecords[i]?careerRecords[i].grade+" RANK":"CLEARED"):i===careerIndex?"NEXT":"0"+(i+1);if(i<=careerIndex){el.onclick=()=>startCareer(i);el.title=i<careerIndex?"Replay "+R[c.opponent].name:"Start "+R[c.opponent].name;}el.append(meta,name);el.setAttribute("aria-label",R[c.opponent].name+" "+(i<careerIndex?"cleared":i===careerIndex?"next":"locked"));$("careerTrack").append(el);});$("careerChapter").textContent=done?"ALL CHALLENGES CLEARED":"CHAPTER 0"+(careerIndex+1)+" / "+step.rank;$("careerOpponent").textContent=done?"OFFICE LEGEND":op.name+" — "+step.title;$("careerBrief").textContent=done?"You made it from induction to final sign-off. Replay the career or try free play.":step.brief;$("careerStart").textContent=done?"PLAY AGAIN":careerIndex===0?"START CAREER":"CONTINUE CAREER";$("careerReset").hidden=careerIndex===0||done;for(const [id,r,face] of [["careerJordan",R[6],1],["careerEnemy",op,-1]]){const cv=$(id);SpriteArt.portrait(cv.getContext("2d"),r,cv.width,cv.height,face);}}
-$("careerMode").onclick=()=>setMode("career");$("freeMode").onclick=()=>setMode("free");$("careerStart").onclick=()=>{if(careerIndex===E.campaign.length){careerIndex=0;saveCareer();}startCareer(careerIndex);};$("careerReset").onclick=()=>{if(confirm("Restart Jordan's career? Completed challenges will reset. Best ranks will be retained.")){careerIndex=0;saveCareer();renderCareer();}};
-$("nextCareer").onclick=()=>{if(careerIndex<E.campaign.length)startCareer(careerIndex);};
-function startCareer(i){replayMatch=i<careerIndex;matchStage=i;careerCommitted=false;startMatch(E.campaignMatch(i));}
-function start(){matchStage=null;replayMatch=false;careerCommitted=false;startMatch(E.create(pick,Number($("opponent").value)));}
-function startMatch(state){clear();s=state;active=true;paused=false;fx=[];shake=0;camX=480;camZoom=1;cutIn=null;slowFlash=0;$("select").hidden=true;$("fight").hidden=false;$("overlay").hidden=true;$("careerFight").hidden=matchStage===null;$("careerFight").textContent=matchStage===null?"":"CAREER "+(matchStage+1)+"/"+E.campaign.length;$("back").textContent=matchStage===null?"← ROSTER":"← CAREER";$("stage").textContent="TOPIC: "+(s.topic==="PROCRASTINATION"?"WHAT IS PROCRASTINATION?":s.topic);draw();hud();}
-function roster(){active=false;paused=false;clear();$("fight").hidden=true;$("select").hidden=false;$("overlay").hidden=true;setMode(mode);(mode==="career"?$("careerStart"):$("start")).focus();}
-$("start").onclick=start;$("back").onclick=roster;$("selectAgain").onclick=roster;$("rematch").onclick=()=>matchStage===null?start():startCareer(matchStage);$("pause").onclick=()=>{if(!s.over)paused?resume():overlay("pause")};function resume(){paused=false;clear();$("overlay").hidden=true;}$("resume").onclick=resume;$("sound").onclick=async()=>{sound=!sound;$("sound").textContent=sound?"SOUND ON":"SOUND OFF";if(sound){try{ac ||= new (window.AudioContext||window.webkitAudioContext)();await ac.resume();beep("quick");}catch{sound=false;$("sound").textContent="SOUND OFF";}}};
-let map={a:"left",arrowleft:"left",d:"right",arrowright:"right",j:"quick",k:"heavy",l:"special"," ":"block",shift:"dash",q:"dash"};window.addEventListener("keydown",e=>{if(!active||e.target.tagName==="SELECT")return;if(e.key==="Escape"&&!e.repeat&&!s.over){paused?resume():overlay("pause");return;}let k=map[e.key.toLowerCase()];if(k){e.preventDefault();if(!paused){keys.add(k);if(!e.repeat&&k==="dash")dashUntil=performance.now()+180;if(!e.repeat&&k==="block")guardUntil=performance.now()+100;if(!e.repeat&&["quick","heavy","special"].includes(k))queued.set(k,performance.now()+220);}}});window.addEventListener("keyup",e=>{let k=map[e.key.toLowerCase()];if(k)keys.delete(k);});document.querySelectorAll("[data-key]").forEach(b=>{b.addEventListener("pointerdown",e=>{e.preventDefault();if(!active||paused)return;b.setPointerCapture(e.pointerId);pointers.set(e.pointerId,b.dataset.key);if(b.dataset.key==="dash")dashUntil=performance.now()+180;if(b.dataset.key==="block")guardUntil=performance.now()+100;if(["quick","heavy","special"].includes(b.dataset.key))queued.set(b.dataset.key,performance.now()+220);b.classList.add("held");});let end=e=>{pointers.delete(e.pointerId);if(!held(b.dataset.key))b.classList.remove("held");};for(let evt of ["pointerup","pointercancel","lostpointercapture"])b.addEventListener(evt,end);});window.addEventListener("blur",()=>{if(active&&!paused&&!s.over)overlay("pause");else clear()});document.addEventListener("visibilitychange",()=>{if(document.hidden&&active&&!paused&&!s.over)overlay("pause");});if(new URLSearchParams(location.search).has("qa"))Object.defineProperty(window,"officeQA",{value:()=>s?{p:{hp:s.p.hp,meter:s.p.meter,x:s.p.x,action:s.p.action?.move,wins:s.p.wins,focus:s.p.focus,dash:s.p.dash,chain:s.p.chain},e:{hp:s.e.hp,x:s.e.x,wins:s.e.wins,action:s.e.action?.move},phase:s.phase,round:s.round,over:s.over,time:s.time,careerIndex,matchStage,replayMatch,careerRecords:careerRecords.slice(),difficulty:s.difficulty,stats:{...s.stats},stage:OfficeStage.idFor(s,matchStage),visual:s.visual,player:R[s.p.id].name,enemy:R[s.e.id].name}:null});setMode("career");function refreshArtwork(){R.forEach((r,i)=>{const cv=document.querySelectorAll(".card canvas")[i];if(cv)SpriteArt.portrait(cv.getContext("2d"),r,cv.width,cv.height);SpriteArt.portrait(artPortraits[i].getContext("2d"),r,artPortraits[i].width,artPortraits[i].height);});if(mode==="career")renderCareer();else preview();}SpriteArt.ready.then(refreshArtwork).catch(()=>{});requestAnimationFrame(frame);
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id),
+    cv = $("screen"),
+    g = cv.getContext("2d"),
+    R = E.roster;
+  let pick = 0,
+    s = null,
+    paused = false,
+    active = false,
+    last = 0,
+    keys = new Set(),
+    pointers = new Map(),
+    fx = [],
+    shake = 0,
+    ac = null,
+    sound = false,
+    queued = new Map(),
+    mode = "career",
+    careerIndex = 0,
+    matchStage = null,
+    careerCommitted = false,
+    replayMatch = false,
+    careerRecords = Array(E.campaign.length).fill(null),
+    accum = 0,
+    dashUntil = 0,
+    guardUntil = 0,
+    camX = 480,
+    camZoom = 1,
+    cutIn = null,
+    slowFlash = 0;
+  const SAVE = "office-fighter-career-v1",
+    RECORDS = "office-fighter-records-v1";
+  try {
+    careerIndex = E.validProgress(JSON.parse(localStorage.getItem(SAVE)));
+    const rec = JSON.parse(localStorage.getItem(RECORDS));
+    if (Array.isArray(rec))
+      careerRecords = careerRecords.map((_, i) =>
+        rec[i] && Number.isFinite(rec[i].score) && ["S", "A", "B"].includes(rec[i].grade)
+          ? { score: rec[i].score, grade: rec[i].grade }
+          : null,
+      );
+  } catch {}
+  const color = (c, a, b, x, y, w, h) => {
+    let q = c.createLinearGradient(x, y, x + w, y + h);
+    q.addColorStop(0, a);
+    q.addColorStop(1, b);
+    return q;
+  };
+  function ellipse(c, x, y, rx, ry, fill) {
+    c.beginPath();
+    c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    c.fillStyle = fill;
+    c.fill();
+  }
+  function poly(c, pts, fill, stroke) {
+    c.beginPath();
+    pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+    c.closePath();
+    c.fillStyle = fill;
+    c.fill();
+    if (stroke) {
+      c.strokeStyle = stroke;
+      c.lineWidth = 1.1;
+      c.stroke();
+    }
+  }
+  function line(c, pts, col, w = 2) {
+    c.beginPath();
+    pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+    c.strokeStyle = col;
+    c.lineWidth = w;
+    c.lineCap = "round";
+    c.lineJoin = "round";
+    c.stroke();
+  }
+  const qa = new URLSearchParams(location.search).has("qa");
+  const { person } = SpriteArt;
+  let pixel = 1.5,
+    viewH = 540,
+    cropTop = 0;
+  cv.width = 1440;
+  cv.height = 810;
+  g.setTransform(pixel, 0, 0, pixel, 0, 0);
+  function fitCanvas() {
+    let w = cv.clientWidth,
+      h = cv.clientHeight;
+    if (!w || !h) return;
+    let ph = Math.round((h / w) * 960),
+      px = Math.min(2, Math.max(1.5, devicePixelRatio || 1));
+    let targetW = Math.round(960 * px),
+      targetH = Math.round(ph * px);
+    if (cv.width !== targetW || cv.height !== targetH) {
+      cv.width = targetW;
+      cv.height = targetH;
+    }
+    pixel = targetW / 960;
+    viewH = ph;
+    cropTop = Math.max(0, (540 - viewH) * 0.78);
+  }
+  const artPortraits = R.map((r) => {
+    const c = document.createElement("canvas");
+    c.width = 480;
+    c.height = 460;
+    SpriteArt.portrait(c.getContext("2d"), r, c.width, c.height);
+    return c;
+  });
+  function bubble(c, f, x, y) {
+    if (f.lineTime <= 0) return;
+    const text = f.line;
+    const mobile = viewH > 700;
+    c.font = mobile ? "800 28px system-ui" : "700 17px system-ui";
+    let w = Math.min(430, c.measureText(text).width + 30),
+      left = x - w / 2;
+    c.fillStyle = "#101927c9";
+    c.fillRect(left, y, w, mobile ? 55 : 28);
+    c.fillStyle = f === s.p ? "#ffcf54" : "#65f2ee";
+    c.fillRect(left, y, 3, mobile ? 55 : 28);
+    c.textAlign = "center";
+    c.fillStyle = "#fff0dc";
+    c.fillText(text, x, y + (mobile ? 37 : 19), w - 18);
+  }
+  function beep(type) {
+    if (!sound || !ac) return;
+    try {
+      const now = ac.currentTime;
+      let freqs =
+        type === "round"
+          ? [262, 330, 392, 523]
+          : type === "parry"
+            ? [880, 1320, 1760]
+            : type === "special"
+              ? [110, 165, 220]
+              : type === "break"
+                ? [90, 130]
+                : type === "dash"
+                  ? [480, 220]
+                  : type === "block"
+                    ? [610, 300]
+                    : type === "heavy"
+                      ? [190, 95]
+                      : [330, 165];
+      freqs.forEach((freq, i) => {
+        let o = ac.createOscillator(),
+          v = ac.createGain();
+        o.type = type === "special" ? "sawtooth" : i ? "sine" : "triangle";
+        let st = now + i * (type === "round" ? 0.11 : 0.025);
+        o.frequency.setValueAtTime(freq, st);
+        o.frequency.exponentialRampToValueAtTime(
+          Math.max(40, freq * (type === "parry" ? 1.5 : 0.48)),
+          st + 0.12 + i * 0.025,
+        );
+        v.gain.setValueAtTime(0.001, st);
+        v.gain.linearRampToValueAtTime(0.055 / (1 + i * 0.4), st + 0.012);
+        v.gain.exponentialRampToValueAtTime(0.001, st + 0.19 + i * 0.025);
+        o.connect(v).connect(ac.destination);
+        o.start(st);
+        o.stop(st + 0.24 + i * 0.025);
+      });
+    } catch {}
+  }
+  function captionFx(c, txt, x, y, size, fill) {
+    c.textAlign = "center";
+    c.font = "italic 950 " + size + "px system-ui";
+    c.lineJoin = "round";
+    c.lineWidth = 5;
+    c.strokeStyle = "#101322";
+    c.strokeText(txt, x, y);
+    c.fillStyle = fill;
+    c.fillText(txt, x, y);
+  }
+  function shadow(f, floor = 475) {
+    let yy = floor + 2,
+      w = 76 * R[f.id].body;
+    let v = g.createRadialGradient(f.x, yy, 2, f.x, yy, w);
+    v.addColorStop(0, "#11121db0");
+    v.addColorStop(1, "#11121d00");
+    g.save();
+    g.translate(f.x, yy);
+    g.scale(1, 0.2);
+    g.translate(-f.x, -yy);
+    g.fillStyle = v;
+    g.fillRect(f.x - w, yy - w, w * 2, w * 2);
+    g.restore();
+  }
+  // The argument travels from the speaker to the exact distance checked by the engine.
+  function argument(f, other, face, floor, scale) {
+    const a = f.action;
+    if (!a || s.phase !== "fight") return;
+    const { range, wind } = a.m,
+      charge = Math.min(1, a.t / wind),
+      tail = Math.max(0, a.t - wind);
+    if (tail > 0.13) return;
+    const big = a.move === "special",
+      heavy = a.move === "heavy";
+    const hue = big
+      ? ["#ff7330", "#b586ff", "#ff4058", "#48ffe4", "#ffb900", "#9894ff", "#2fd6ff", "#ff6a91"][f.id]
+      : f === s.p
+        ? "#ffbe29"
+        : "#34fff1";
+    const reach = Math.min(range, Math.abs(other.x - f.x)),
+      start = Math.min(reach * 0.47, 58 * scale);
+    const u = Math.max(0, (charge - (big ? 0.42 : 0.62)) / (big ? 0.58 : 0.38));
+    const end = start + (reach - start - 15 * scale) * u;
+    const y = floor - 195 * scale * R[f.id].height;
+    const target = floor - 181 * scale * R[other.id].height;
+    g.save();
+    g.translate(f.x, y);
+    g.scale(face, 1);
+    g.globalAlpha = 1 - tail / 0.13;
+    if (big) {
+      const glow = g.createRadialGradient(start, 0, 1, start, 0, 75);
+      glow.addColorStop(0, "#fffde0");
+      glow.addColorStop(0.34, hue + "ac");
+      glow.addColorStop(1, hue + "00");
+      g.fillStyle = glow;
+      g.fillRect(start - 75, -75, 150, 150);
+    }
+    if (u > 0) {
+      let dy = (target - y) * u;
+      const size = big ? 25 : heavy ? 14 : 8;
+      for (let j = -2; j <= 2; j++) {
+        let off = j * size * 0.48;
+        poly(
+          g,
+          [
+            [start - 22 - j * j * 4, off * 1.7],
+            [end, dy + off - size * 0.19],
+            [end + 8, dy + off + size * 0.12],
+          ],
+          j % 2 ? hue : "#fffbc4",
+          null,
+        );
+      }
+      if (big) {
+        // Each office signature has a printed emblem on its flying memo.
+        g.translate(end, dy);
+        g.scale(face, 1);
+        g.rotate(Math.sin(u * 7) * 0.2);
+        poly(
+          g,
+          [
+            [-28, -20],
+            [22, -20],
+            [29, -12],
+            [29, 20],
+            [-28, 20],
+          ],
+          "#fff4c6",
+          "#171431",
+        );
+        g.fillStyle = hue;
+        g.fillRect(-28, -20, 50, 7);
+        g.fillStyle = "#19132d";
+        g.textAlign = "center";
+        g.font = "1000 18px system-ui";
+        g.fillText(["A–Z", "?!", "BOX", "9 AM", "404", "VETO", "NEW", "REV A"][f.id], 0, 10, 50);
+      }
+    }
+    g.restore();
+  }
+  function impact(e, floor, scale) {
+    const age = e.age,
+      p = Math.min(1, age / 0.25),
+      big = e.type === "special";
+    const sign = e.who === "p" ? 1 : -1,
+      def = e.type === "parry" ? s[e.who] : sign === 1 ? s.e : s.p;
+    const x = e.x - (e.type === "parry" ? -sign : sign) * 22 * scale,
+      y = floor - 181 * scale * R[def.id].height;
+    const blue = e.type === "block" || e.type === "parry",
+      col = blue ? "#7dfaff" : big ? "#ffdf37" : "#ff9541";
+    g.save();
+    g.globalAlpha = Math.min(1, e.life * 5);
+    if (e.type === "dash") {
+      for (let i = 0; i < 4; i++)
+        line(
+          g,
+          [
+            [x - 35 - i * 12, floor - 29 + i * 4],
+            [x + 28 + i * 4, floor - 29 + i * 4],
+          ],
+          "#c5f1ff99",
+          3,
+        );
+    } else {
+      if (p < 1) {
+        g.save();
+        g.translate(x, y);
+        g.globalAlpha = 1 - p * p;
+        const r = (big ? 95 : blue ? 50 : 62) * (0.65 + p * 0.7);
+        for (let j = 0; j < 13; j++) {
+          g.rotate((2 * Math.PI) / 13);
+          const d = r * (0.5 + ((j * 7) % 11) * 0.065);
+          poly(
+            g,
+            [
+              [p * d, -4],
+              [d + 20 * p, 0],
+              [p * d, 4],
+            ],
+            j % 2 ? col : "#fff9d3",
+            null,
+          );
+        }
+        ellipse(g, 0, 0, r * 0.4 * (1 - p), r * 0.4 * (1 - p), "#fffad9");
+        g.restore();
+      }
+      const msg =
+        e.type === "parry"
+          ? "PARRY!"
+          : e.type === "break"
+            ? "GUARD BREAK"
+            : blue
+              ? "BLOCK"
+              : e.counter
+                ? "COUNTER!"
+                : e.chain > 1
+                  ? e.chain + " HIT!"
+                  : "−" + e.damage;
+      const side = e.x > camX ? 1 : -1;
+      const pos = Math.min(camX + 480 / camZoom - 85, Math.max(camX - 480 / camZoom + 85, e.x + side * 93));
+      captionFx(g, msg, pos, floor - (100 + age * 56) * scale, big ? 31 : 23, col);
+    }
+    g.restore();
+  }
+  function draw(dt = 0) {
+    fitCanvas();
+    g.setTransform(pixel, 0, 0, pixel, 0, 0);
+    g.clearRect(0, 0, 960, viewH);
+    g.translate(0, -cropTop);
+    let id = OfficeStage.idFor(s, matchStage);
+    let gap = s.e.x - s.p.x,
+      mid = (s.p.x + s.e.x) / 2;
+    let portraitMode = innerWidth < innerHeight && innerWidth < 700;
+    let safeEdges = Math.min(s.p.x, 960 - s.e.x);
+    let targetZoom =
+      1 +
+      Math.max(0, Math.min(viewH < 420 ? 0.045 : 0.075, (390 - gap) * 0.0002)) *
+        Math.max(0, Math.min(1, (safeEdges - 95) / 100));
+    let floorY = cropTop + viewH - (viewH < 420 ? 39 : portraitMode ? 83 : 47);
+    if (portraitMode) targetZoom = Math.min(2.12, 960 / (gap + 164));
+    let targetX = Math.max(480 / targetZoom, Math.min(960 - 480 / targetZoom, mid));
+    camZoom += (targetZoom - camZoom) * Math.min(1, dt * 7);
+    camX += (targetX - camX) * Math.min(1, dt * 7);
+    if (portraitMode) {
+      camZoom = Math.min(targetZoom, dt ? camZoom : targetZoom);
+      let edge = 480 / camZoom;
+      camX = Math.max(
+        edge,
+        Math.min(960 - edge, Math.max(s.e.x + 74 - edge, Math.min(s.p.x - 74 + edge, dt ? camX : mid))),
+      );
+    }
+    let recoil = shake > 0 ? Math.sin(s.elapsed * 92) * shake : 0;
+    // Fit the tallest complete frame below the actual DOM HUD, including phone browser layout.
+    const cr = cv.getBoundingClientRect(),
+      hr = $("hud").getBoundingClientRect(),
+      hudBottom = cr.height ? Math.max(0, ((hr.bottom - cr.top) * viewH) / cr.height) : 88;
+    let room = Math.max(90, floorY - cropTop - hudBottom - 11),
+      actorScale = Math.max(0.43, Math.min(portraitMode ? 1.04 : 1.15, room / (355 * camZoom)));
+    g.save();
+    g.translate(480 + recoil, floorY);
+    g.scale(camZoom, camZoom);
+    g.translate(-camX, -floorY);
+    if (portraitMode) {
+      const h = Math.max(540, viewH / camZoom + 75);
+      g.drawImage(OfficeStage.paint(id), 0, floorY - h + 55, 960, h);
+    } else OfficeStage.draw(g, s, matchStage, Math.max(540, viewH));
+    shadow(s.p, floorY);
+    shadow(s.e, floorY);
+    let visual = [];
+    for (let [f, face] of [
+      [s.p, 1],
+      [s.e, -1],
+    ]) {
+      let pose =
+        s.phase === "result"
+          ? { victory: s[s.winner] === f, defeated: s.winner !== "draw" && s[s.winner] !== f }
+          : f;
+      let bounds = qa && SpriteArt.bounds(R[f.id], pose, s.elapsed);
+      if (bounds)
+        visual.push({
+          name: R[f.id].name,
+          top: floorY - cropTop + bounds.top * actorScale * camZoom,
+          bottom: floorY - cropTop + bounds.bottom * actorScale * camZoom,
+        });
+      if (f.dash > 0) {
+        for (let j = 3; j >= 1; j--) {
+          g.globalAlpha = 0.065 * (4 - j);
+          person(g, R[f.id], f.x - f.dashDir * j * 18, floorY, actorScale, face, f, s.elapsed);
+        }
+      }
+      g.globalAlpha = 1;
+      person(g, R[f.id], f.x, floorY, actorScale, face, pose, s.elapsed);
+      if (f.block && s.phase === "fight") {
+        g.strokeStyle = f.guardTime > 0 ? "#e9faffc0" : "#9acbea70";
+        g.lineWidth = f.guardTime > 0 ? 4 : 2;
+        g.beginPath();
+        g.ellipse(
+          f.x + face * 38 * actorScale,
+          floorY - 155 * actorScale,
+          29 * actorScale,
+          57 * actorScale,
+          (face === 1 ? 0 : Math.PI) + face * 0.16,
+          -Math.PI * 0.65,
+          Math.PI * 0.65,
+        );
+        g.stroke();
+      }
+    }
+    argument(s.p, s.e, 1, floorY, actorScale);
+    argument(s.e, s.p, -1, floorY, actorScale);
+    for (const e of fx) impact(e, floorY, actorScale);
+    g.restore();
+    // Screen-space speech remains readable when the camera tracks.
+    let quoteY = cropTop + viewH - (portraitMode ? 65 : 32);
+    s.visual = { hudBottom, viewH, actors: visual, actorScale, quoteY: quoteY - cropTop };
+    bubble(g, s.p, 240, quoteY);
+    bubble(g, s.e, 720, quoteY);
+    if (slowFlash > 0) {
+      g.fillStyle = "rgba(255,228,175," + Math.min(0.12, slowFlash) + ")";
+      g.fillRect(0, cropTop, 960, viewH);
+    }
+    // Keep notices and cut-ins relative to the visible playfield across aspect ratios.
+    g.save();
+    g.translate(0, cropTop);
+    const centerY = (hudBottom + viewH - 40) / 2;
+    if (cutIn && s.phase === "fight") {
+      const left = cutIn.who === "p";
+      g.save();
+      g.globalAlpha = Math.min(1, cutIn.life * 5);
+      g.translate(left ? 0 : 960, viewH - (portraitMode ? 137 : 103));
+      g.scale(left ? 1 : -1, 1);
+      poly(
+        g,
+        [
+          [0, 0],
+          [485, 0],
+          [440, 61],
+          [0, 61],
+        ],
+        "#100e2ef0",
+        "#ffcf54",
+      );
+      g.drawImage(artPortraits[cutIn.id], 0, 0, 70, 61);
+      g.scale(left ? 1 : -1, 1);
+      g.font = "italic 1000 26px system-ui";
+      g.textAlign = left ? "left" : "right";
+      g.fillStyle = "#ffde67";
+      g.fillText(R[cutIn.id].special.toUpperCase(), left ? 84 : -84, 40, 356);
+      g.restore();
+    }
+    const opening = s.time > 59.2;
+    if (s.phase === "result" || opening) {
+      const round = s.phase === "result";
+      const text = round
+        ? s.winner === "draw"
+          ? "MEETING ADJOURNED"
+          : R[s[s.winner].id].name.toUpperCase() + " WINS THE ROUND"
+        : s.time > 59.55
+          ? "ROUND " + s.round
+          : "DEBATE!";
+      const y = round ? viewH - (portraitMode ? 165 : 92) : centerY;
+      g.globalAlpha = round ? 1 : Math.min(1, (s.time - 59.2) * 6);
+      const banner = color(g, "#12102900", "#12102900", 0, y, 960, 0);
+      banner.addColorStop(0.29, "#121029ee");
+      banner.addColorStop(0.71, "#121029ee");
+      g.fillStyle = banner;
+      g.fillRect(0, y - 45, 960, 90);
+      captionFx(g, text, 480, y + 9, round ? 39 : 49, "#ffda60");
+      g.font = "900 15px system-ui";
+      g.fillStyle = "#fff";
+      g.textAlign = "center";
+      g.fillText(round ? s.p.wins + "  –  " + s.e.wins : OfficeStage.names[id].toUpperCase(), 480, y + 33);
+    }
+    g.restore();
+  }
+  function hud() {
+    for (let [prefix, f] of [
+      ["p", s.p],
+      ["e", s.e],
+    ]) {
+      $(prefix + "n").textContent = R[f.id].name;
+      $(prefix + "h").style.width = f.hp + "%";
+      $(prefix + "m").style.width = f.meter + "%";
+      $(prefix + "w").textContent =
+        "●".repeat(f.wins) + "○".repeat(2 - f.wins) + "  /  " + Math.round(f.meter) + "%";
+    }
+    $("clock").textContent = Math.ceil(s.time);
+    $("round").textContent = "ROUND " + s.round;
+    $("special").classList.toggle("ready", s.p.meter >= 60);
+    $("pg").style.width = s.p.focus + "%";
+    $("eg").style.width = s.e.focus + "%";
+    $("dash").classList.toggle("ready", s.p.dashCooldown === 0);
+  }
+  function held(k) {
+    return keys.has(k) || Array.from(pointers.values()).includes(k);
+  }
+  function clear() {
+    keys.clear();
+    pointers.clear();
+    queued.clear();
+    dashUntil = guardUntil = 0;
+    accum = 0;
+    document.querySelectorAll(".held").forEach((b) => b.classList.remove("held"));
+  }
+  function overlay(kind) {
+    paused = true;
+    clear();
+    $("overlay").hidden = false;
+    const isPause = kind === "pause",
+      career = matchStage !== null;
+    $("resume").hidden = !isPause;
+    $("nextCareer").hidden = true;
+    $("rematch").hidden = false;
+    $("rematch").textContent = career ? "RETRY DEBATE" : "REMATCH";
+    $("selectAgain").textContent = career ? "CAREER LADDER" : "CHANGE FIGHTER";
+    $("resultGrade").hidden = true;
+    if (isPause) {
+      $("result").textContent = "COFFEE BREAK";
+      $("resultSub").textContent = "The meeting can wait.";
+      return;
+    }
+    if (career) {
+      commitCareerVictory();
+      let won = s.p.wins > s.e.wins,
+        complete = won && !replayMatch && matchStage === E.campaign.length - 1;
+      const grade = E.grade(s);
+      if (grade) {
+        $("resultGrade").hidden = false;
+        $("resultGrade").textContent = grade.grade + " RANK  ·  " + grade.score.toLocaleString() + " POINTS";
+      }
+      $("result").textContent = complete
+        ? "CAREER COMPLETE"
+        : won
+          ? replayMatch
+            ? "REPLAY CLEARED"
+            : "CHALLENGE CLEARED"
+          : s.p.wins === s.e.wins
+            ? "DEBATE DRAWN"
+            : "OUT-ARGUED";
+      $("resultSub").textContent = complete
+        ? "From intern to office legend. Somehow, no work was done."
+        : won
+          ? replayMatch
+            ? "Best grade recorded. Return to the ladder."
+            : "Next: " + R[E.campaign[matchStage + 1].opponent].name + " — " + E.campaign[matchStage + 1].rank
+          : "Retry the same challenge. Your progress is safe.";
+      $("nextCareer").hidden = !won || complete || replayMatch;
+      $("rematch").hidden = won;
+      $("selectAgain").textContent = complete ? "VIEW COMPLETED CAREER" : "CAREER LADDER";
+    } else {
+      $("result").textContent =
+        s.p.wins > s.e.wins
+          ? "YOU WIN THE ARGUMENT"
+          : s.p.wins < s.e.wins
+            ? "OUT-ARGUED"
+            : "AGREE TO DISAGREE";
+      $("resultSub").textContent =
+        s.p.wins +
+        " – " +
+        s.e.wins +
+        " rounds · " +
+        (s.p.wins > s.e.wins ? "Absolutely no work was done." : "There's always another meeting.");
+    }
+  }
+  function commitCareerVictory() {
+    if (matchStage === null || careerCommitted || !s?.over) return;
+    careerCommitted = true;
+    const result = E.grade(s);
+    if (result && (!careerRecords[matchStage] || result.score > careerRecords[matchStage].score)) {
+      careerRecords[matchStage] = result;
+      try {
+        localStorage.setItem(RECORDS, JSON.stringify(careerRecords));
+      } catch {}
+    }
+    const next = E.advance(matchStage, s);
+    if (next > careerIndex) {
+      careerIndex = next;
+      saveCareer();
+    }
+  }
+  window.addEventListener("resize", () => {
+    if (active && paused) draw();
+  });
+  function inputMove() {
+    for (let k of ["special", "heavy", "quick"]) {
+      if (k === "special" && s.p.meter < 60) continue;
+      if (held(k) || queued.has(k)) return k;
+    }
+    return null;
+  }
+  function frame(now) {
+    let dt = Math.min(0.05, Math.max(0, (now - last) / 1000 || 0));
+    last = now;
+    if (active && s && !paused) {
+      accum += dt;
+      let events = [];
+      const step = 1 / 120;
+      while (accum >= step) {
+        for (let [k, expiry] of queued) if (now > expiry) queued.delete(k);
+        let dash = dashUntil > now,
+          dir = Number(held("right")) - Number(held("left"));
+        E.tick(s, step, {
+          dir: dir || (dash ? 1 : 0),
+          dash,
+          block: held("block") || guardUntil > now,
+          move: inputMove(),
+        });
+        accum -= step;
+        for (let ev of s.events) {
+          events.push(ev);
+          if (ev.type === "dash" && ev.who === "p") dashUntil = 0;
+        }
+        for (let [k, expiry] of queued) if (s.p.action?.move === k) queued.delete(k);
+        if (s.over) commitCareerVictory();
+      }
+      for (let e of events) {
+        if (e.type === "round") beep("round");
+        if (
+          e.type === "counter" ||
+          (e.type === "block" && events.some((b) => b.type === "break" && b.who === e.who))
+        )
+          continue;
+        e.counter = events.some((b) => b.type === "counter" && b.who === e.who);
+        if (["quick", "heavy", "special", "block", "parry", "counter", "break", "dash"].includes(e.type)) {
+          let total = e.type === "dash" ? 0.2 : e.type === "special" ? 0.75 : 0.48;
+          fx.push({ ...e, life: total, total, age: 0 });
+          shake = Math.max(
+            shake,
+            e.type === "special" ? 6 : e.type === "parry" ? 3 : e.type === "heavy" ? 3 : 0,
+          );
+          if (e.type === "special") {
+            cutIn = { who: e.who, id: e.who === "p" ? s.p.id : s.e.id, life: 0.65, total: 0.65 };
+            slowFlash = 0.12;
+          }
+          if (e.type === "parry") slowFlash = 0.085;
+          beep(e.type);
+        }
+      }
+      for (let f of fx) {
+        f.life -= dt;
+        f.age += dt;
+      }
+      fx = fx.filter((f) => f.life > 0).slice(-24);
+      shake = Math.max(0, shake - dt * 25);
+      slowFlash = Math.max(0, slowFlash - dt * 0.5);
+      if (cutIn) {
+        cutIn.life -= dt;
+        if (cutIn.life <= 0) cutIn = null;
+      }
+      hud();
+      draw(dt);
+      if (s.over && s.wait < 0.9) overlay("end");
+    }
+    requestAnimationFrame(frame);
+  }
+  function options() {
+    let old = $("opponent").value;
+    $("opponent").replaceChildren();
+    R.forEach((r, i) => {
+      if (i !== pick) {
+        let o = document.createElement("option");
+        o.value = i;
+        o.textContent = r.name;
+        $("opponent").append(o);
+      }
+    });
+    $("opponent").value = old !== "" && Number(old) !== pick ? old : String(pick === 0 ? 1 : 0);
+    $("chosen").textContent = R[pick].name + " / " + R[pick].role;
+    document.querySelectorAll(".card").forEach((b, i) => {
+      b.setAttribute("aria-pressed", String(i === pick));
+      b.classList.toggle("cpu-selected", i === Number($("opponent").value));
+    });
+    preview();
+  }
+  function preview() {
+    let a = $("leftPortrait"),
+      b = $("rightPortrait"),
+      op = Number($("opponent").value);
+    document.querySelectorAll(".card").forEach((b, i) => b.classList.toggle("cpu-selected", i === op));
+    SpriteArt.portrait(a.getContext("2d"), R[pick], a.width, a.height);
+    SpriteArt.portrait(b.getContext("2d"), R[op], b.width, b.height, -1);
+    $("signature").textContent = "SPECIAL / " + R[pick].special;
+  }
+  $("opponent").addEventListener("change", preview);
+  R.forEach((r, i) => {
+    let b = document.createElement("button");
+    b.className = "card";
+    b.dataset.fighter = r.name;
+    b.style.order = String(
+      ["Jordan", "Angus", "Daniel", "Greg", "Adam", "Jason", "Matt", "Christien"].indexOf(r.name),
+    );
+    if (r.name === "Christien") b.classList.add("boss");
+    b.setAttribute("aria-pressed", "false");
+    let c = document.createElement("canvas");
+    c.width = 480;
+    c.height = 460;
+    SpriteArt.portrait(c.getContext("2d"), r, 480, 460);
+    b.style.setProperty("--accent", SpriteArt.accents[i]);
+    let n = document.createElement("strong"),
+      d = document.createElement("small");
+    n.textContent = r.name;
+    d.textContent = r.role;
+    b.append(c, n, d);
+    b.onclick = () => {
+      pick = i;
+      options();
+    };
+    $("roster").append(b);
+  });
+  options();
+  function saveCareer() {
+    try {
+      localStorage.setItem(SAVE, JSON.stringify(careerIndex));
+    } catch {}
+  }
+  function setMode(next) {
+    mode = next;
+    $("career").hidden = next !== "career";
+    $("free").hidden = next !== "free";
+    $("careerMode").setAttribute("aria-pressed", String(next === "career"));
+    $("freeMode").setAttribute("aria-pressed", String(next === "free"));
+    if (next === "career") renderCareer();
+  }
+  function renderCareer() {
+    const total = E.campaign.length,
+      done = careerIndex === total,
+      step = E.campaign[Math.min(careerIndex, total - 1)],
+      op = R[step.opponent];
+    $("cpuName").textContent = op.name;
+    $("careerRank").textContent =
+      "JORDAN / " +
+      (done
+        ? "OFFICE LEGEND"
+        : careerIndex < 4
+          ? "INTERN"
+          : careerIndex === 4
+            ? "TECHNICAL OFFICER"
+            : careerIndex === 5
+              ? "SYSTEMS CHALLENGER"
+              : "ENGINEERING CHALLENGER");
+    $("careerHeading").textContent = done ? "CAREER COMPLETE" : "CLIMB THE OFFICE LADDER";
+    $("careerProgress").textContent = careerIndex + " / " + total + " DEBATES WON";
+    $("careerTrack").replaceChildren();
+    E.campaign.forEach((c, i) => {
+      const el = document.createElement("button");
+      el.type = "button";
+      el.disabled = i > careerIndex;
+      el.className = "careerStep " + (i < careerIndex ? "cleared" : i === careerIndex ? "current" : "locked");
+      const name = document.createElement("strong"),
+        meta = document.createElement("small");
+      name.textContent = R[c.opponent].name;
+      meta.textContent =
+        i < careerIndex
+          ? careerRecords[i]
+            ? careerRecords[i].grade + " RANK"
+            : "CLEARED"
+          : i === careerIndex
+            ? "NEXT"
+            : "0" + (i + 1);
+      if (i <= careerIndex) {
+        el.onclick = () => startCareer(i);
+        el.title = i < careerIndex ? "Replay " + R[c.opponent].name : "Start " + R[c.opponent].name;
+      }
+      el.append(meta, name);
+      el.setAttribute(
+        "aria-label",
+        R[c.opponent].name + " " + (i < careerIndex ? "cleared" : i === careerIndex ? "next" : "locked"),
+      );
+      $("careerTrack").append(el);
+    });
+    $("careerChapter").textContent = done
+      ? "ALL CHALLENGES CLEARED"
+      : "CHAPTER 0" + (careerIndex + 1) + " / " + step.rank;
+    $("careerOpponent").textContent = done ? "OFFICE LEGEND" : op.name + " — " + step.title;
+    $("careerBrief").textContent = done
+      ? "You made it from induction to final sign-off. Replay the career or try free play."
+      : step.brief;
+    $("careerStart").textContent = done
+      ? "REPLAY CHAPTER 1"
+      : careerIndex === 0
+        ? "START CAREER"
+        : "CONTINUE CAREER";
+    $("careerReset").hidden = careerIndex === 0;
+    for (const [id, r, face] of [
+      ["careerJordan", R[6], 1],
+      ["careerEnemy", op, -1],
+    ]) {
+      const cv = $(id);
+      SpriteArt.portrait(cv.getContext("2d"), r, cv.width, cv.height, face);
+    }
+  }
+  $("careerMode").onclick = () => setMode("career");
+  $("freeMode").onclick = () => setMode("free");
+  $("careerStart").onclick = () => {
+    startCareer(careerIndex === E.campaign.length ? 0 : careerIndex);
+  };
+  $("careerReset").onclick = () => {
+    if (confirm("Restart Jordan's career? Completed challenges will reset. Best ranks will be retained.")) {
+      careerIndex = 0;
+      saveCareer();
+      renderCareer();
+    }
+  };
+  $("nextCareer").onclick = () => {
+    if (careerIndex < E.campaign.length) startCareer(careerIndex);
+  };
+  function startCareer(i) {
+    replayMatch = i < careerIndex;
+    matchStage = i;
+    careerCommitted = false;
+    startMatch(E.campaignMatch(i));
+  }
+  function start() {
+    matchStage = null;
+    replayMatch = false;
+    careerCommitted = false;
+    startMatch(E.create(pick, Number($("opponent").value)));
+  }
+  function startMatch(state) {
+    clear();
+    s = state;
+    active = true;
+    paused = false;
+    fx = [];
+    shake = 0;
+    camX = 480;
+    camZoom = 1;
+    cutIn = null;
+    slowFlash = 0;
+    $("select").hidden = true;
+    $("fight").hidden = false;
+    $("overlay").hidden = true;
+    $("careerFight").hidden = matchStage === null;
+    $("careerFight").textContent =
+      matchStage === null ? "" : "CAREER " + (matchStage + 1) + "/" + E.campaign.length;
+    $("back").textContent = matchStage === null ? "← ROSTER" : "← CAREER";
+    $("stage").textContent =
+      "TOPIC: " + (s.topic === "PROCRASTINATION" ? "WHAT IS PROCRASTINATION?" : s.topic);
+    hud();
+    draw();
+    window.scrollTo(0, 0);
+  }
+  function roster() {
+    active = false;
+    paused = false;
+    clear();
+    $("fight").hidden = true;
+    $("select").hidden = false;
+    $("overlay").hidden = true;
+    setMode(mode);
+    (mode === "career" ? $("careerStart") : $("start")).focus();
+  }
+  $("start").onclick = start;
+  $("back").onclick = roster;
+  $("selectAgain").onclick = roster;
+  $("rematch").onclick = () => (matchStage === null ? start() : startCareer(matchStage));
+  $("pause").onclick = () => {
+    if (!s.over) paused ? resume() : overlay("pause");
+  };
+  function resume() {
+    paused = false;
+    clear();
+    $("overlay").hidden = true;
+  }
+  $("resume").onclick = resume;
+  $("sound").onclick = async () => {
+    sound = !sound;
+    $("sound").textContent = sound ? "SOUND ON" : "SOUND OFF";
+    if (sound) {
+      try {
+        ac ||= new (window.AudioContext || window.webkitAudioContext)();
+        await ac.resume();
+        beep("quick");
+      } catch {
+        sound = false;
+        $("sound").textContent = "SOUND OFF";
+      }
+    }
+  };
+  let map = {
+    a: "left",
+    arrowleft: "left",
+    d: "right",
+    arrowright: "right",
+    j: "quick",
+    k: "heavy",
+    l: "special",
+    " ": "block",
+    shift: "dash",
+    q: "dash",
+  };
+  window.addEventListener("keydown", (e) => {
+    if (!active || e.target.tagName === "SELECT" || e.metaKey || e.altKey || e.ctrlKey) return;
+    if (e.key === "Escape" && !e.repeat && !s.over) {
+      paused ? resume() : overlay("pause");
+      return;
+    }
+    if (paused) return;
+    let k = map[e.key.toLowerCase()];
+    if (k) {
+      e.preventDefault();
+      if (!paused) {
+        keys.add(k);
+        if (!e.repeat && k === "dash") dashUntil = performance.now() + 180;
+        if (!e.repeat && k === "block") guardUntil = performance.now() + 100;
+        if (!e.repeat && ["quick", "heavy", "special"].includes(k)) queued.set(k, performance.now() + 220);
+      }
+    }
+  });
+  window.addEventListener("keyup", (e) => {
+    let k = map[e.key.toLowerCase()];
+    if (k) keys.delete(k);
+  });
+  document.querySelectorAll("[data-key]").forEach((b) => {
+    b.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      if (!active || paused) return;
+      b.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, b.dataset.key);
+      if (b.dataset.key === "dash") dashUntil = performance.now() + 180;
+      if (b.dataset.key === "block") guardUntil = performance.now() + 100;
+      if (["quick", "heavy", "special"].includes(b.dataset.key))
+        queued.set(b.dataset.key, performance.now() + 220);
+      b.classList.add("held");
+    });
+    let end = (e) => {
+      pointers.delete(e.pointerId);
+      if (!held(b.dataset.key)) b.classList.remove("held");
+    };
+    for (let evt of ["pointerup", "pointercancel", "lostpointercapture"]) b.addEventListener(evt, end);
+  });
+  window.addEventListener("blur", () => {
+    if (active && !paused && !s.over) overlay("pause");
+    else clear();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && active && !paused && !s.over) overlay("pause");
+  });
+  if (qa)
+    Object.defineProperty(window, "officeQA", {
+      value: () =>
+        s
+          ? {
+              p: {
+                hp: s.p.hp,
+                meter: s.p.meter,
+                x: s.p.x,
+                windup: s.p.action?.t || 0,
+                action: s.p.action?.move,
+                wins: s.p.wins,
+                focus: s.p.focus,
+                dash: s.p.dash,
+                chain: s.p.chain,
+              },
+              e: {
+                hp: s.e.hp,
+                x: s.e.x,
+                wins: s.e.wins,
+                windup: s.e.action && !s.e.action.hit ? s.e.action.t : 0,
+                action: s.e.action?.move,
+              },
+              phase: s.phase,
+              round: s.round,
+              over: s.over,
+              time: s.time,
+              careerIndex,
+              matchStage,
+              replayMatch,
+              careerRecords: careerRecords.slice(),
+              difficulty: s.difficulty,
+              stats: { ...s.stats },
+              stage: OfficeStage.idFor(s, matchStage),
+              visual: s.visual,
+              player: R[s.p.id].name,
+              enemy: R[s.e.id].name,
+            }
+          : null,
+    });
+  const sky = $("skyline");
+  sky.width = 960;
+  sky.height = 540;
+  sky.getContext("2d").drawImage(OfficeStage.paint(0), 0, 0, 960, 540);
+  setMode("career");
+  function refreshArtwork() {
+    R.forEach((r, i) => {
+      const cv = document.querySelectorAll(".card canvas")[i];
+      if (cv) SpriteArt.portrait(cv.getContext("2d"), r, cv.width, cv.height);
+      SpriteArt.portrait(artPortraits[i].getContext("2d"), r, artPortraits[i].width, artPortraits[i].height);
+    });
+    if (mode === "career") renderCareer();
+    else preview();
+  }
+  SpriteArt.ready.then(refreshArtwork).catch(() => {});
+  requestAnimationFrame(frame);
 })();
