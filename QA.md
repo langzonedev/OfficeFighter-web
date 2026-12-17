@@ -1,5 +1,7 @@
-# 0.1 gauntlet — 2026-12-17
+# 0.1 playtest candidate — 2026-12-17
 
-Executed the exact shipped engine function in a JavaScript isolate. 101 assertions passed, including 90 full seeded matches covering every ordered non-mirror roster pairing three times. Scripted player results: 90 wins, 0 losses, 0 draws (not a human difficulty assessment). Checked single-hit damage, range, meter gating and cost, block chip, timeout, round reset, termination and bounds on every simulation step.
+Pass 1: 90/90 full matches terminated, all scripted wins; balance defect identified.
 
-Not verified: browser rendering, real touch devices, audio output, independent review, hosted Pages runtime. Art is original procedural semi-realistic vector illustration, not photographed or face-swapped. This is a candidate, not a production release. No Arcade integration.
+Pass 2: more responsive CPU guarding, shorter CPU decision interval, longer quick-move recovery and contextual F1 dialogue. Exact updated engine evaluated in JavaScript: 120/120 full matches, all ordered non-mirror pairings across four input policies. Results (wins/losses/draws): quick only: 9/21/0; heavy/special: 29/1/0; mixed with blocking: 25/5/0; mixed intermittent: 28/2/0. Checked bounds each simulation step, meter, chip damage, range, one-hit behavior, round reset, timeout and match termination. These are synthetic policies, not human difficulty evidence.
+
+Browser smoke test is a required Pages workflow gate: desktop and emulated landscape mobile, roster, selection, pause timer, rematch, reload, touch buttons and no page errors. See Actions for actual result. Physical phone, audio/Bluetooth and independent reviewer not verified. Original shaded vector art is semi-realistic illustration, not photography. No face import or Arcade integration.
